@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXCORE — The Super-Heavyweight AI Platform</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark">N</span> NEXCORE <small>AI PLATFORM</small></a>
+  <div class="nav-links">
+    <a href="index.html">Overview</a>
+    <a href="chat.html">Chat</a>
+    <a href="image.html">Image Studio</a>
+    <a href="api.html">API</a>
+    <a href="studio.html">Agent Studio</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="docs.html">Docs</a>
+    <a href="console.html">Console</a>
+    <a href="#" onclick="document.getElementById('settings').classList.remove('hidden');return false">Settings</a>
+  </div>
+  <a class="btn pri sm" href="console.html">Launch Console →</a>
+</div></nav>
+
+<section class="hero"><div class="glow"></div><div class="gridbg"></div><div class="wrap">
+  <span class="badge"><span class="dot"></span> All systems operational · 99.99% uptime · 42 edge regions</span>
+  <h1>The <span class="g">super-heavyweight</span><br>AI platform. One API for everything.</h1>
+  <p class="lead">Frontier chat, deep reasoning, vision, code agents, image generation at 4K, voice,
+  embeddings and RAG — unified under one key, one dashboard, one bill. Built for scale, priced for builders.</p>
+  <div class="flex wrap-gap">
+    <a class="btn pri" href="chat.html">▸ Open Chat Playground</a>
+    <a class="btn ghost" href="api.html">Get API key · 5 min</a>
+    <a class="btn ghost" href="docs.html">Read the docs</a>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b>41B</b><span>tokens / day</span></div>
+    <div class="kpi"><b>8.4M</b><span>images / month</span></div>
+    <div class="kpi"><b>&lt;38ms</b><span>p50 TTFT flash</span></div>
+    <div class="kpi"><b>9</b><span>model families</span></div>
+    <div class="kpi"><b>128k</b><span>developers</span></div>
+  </div>
+</div></section>
+
+<section class="blk" id="features"><div class="wrap">
+  <div class="sec-h"><span class="eyebrow">Full stack</span>
+    <h2>Everything. In one platform.</h2>
+    <p>Every surface a serious AI product needs — no stitching five vendors together.</p>
+  </div>
+  <div class="grid cols-4">
+    <div class="card lift"><div class="ic">💬</div><h3>Chat &amp; Reasoning</h3><p>Nexus-9 family with adjustable thinking budgets, tool calls and structured outputs.</p></div>
+    <div class="card lift"><div class="ic">🖼️</div><h3>Image Studio</h3><p>Atlas-v2 flux up to 4K, fast variants, inpainting, style locks and batch queues.</p></div>
+    <div class="card lift"><div class="ic">🧠</div><h3>Agents</h3><p>Tool-calling runtime, sandboxed executors, memory, evals and tracing in Agent Studio.</p></div>
+    <div class="card lift"><div class="ic">🔍</div><h3>RAG &amp; Search</h3><p>Managed vector store, reranking, 100+ connectors, hybrid retrieval.</p></div>
+    <div class="card lift"><div class="ic">👁️</div><h3>Vision</h3><p>PDFs, screenshots, charts, video frames — multimodal ground truth.</p></div>
+    <div class="card lift"><div class="ic">🗣️</div><h3>Voice</h3><p>Speech-to-text and neural TTS, 40 voices, 60+ locales.</p></div>
+    <div class="card lift"><div class="ic">⚡</div><h3>Embeddings</h3><p>4096-dim embed-2, 100+ languages, $0.02/M, cosine out of the box.</p></div>
+    <div class="card lift"><div class="ic">🛡️</div><h3>Guardrails</h3><p>Prompt-injection filters, PII redaction, moderation tiers, SOC 2 + HIPAA modes.</p></div>
+  </div>
+</div></section>
+
+<section class="blk" style="background:var(--bg2)"><div class="wrap">
+  <div class="sec-h"><span class="eyebrow">Models</span>
+    <h2>Pick your weight class</h2></div>
+  <div class="card" style="padding:6px 14px">
+  <table id="modeltable">
+    <thead><tr><th>Model</th><th>Class</th><th>Context</th><th class="num">Input / M</th><th class="num">Output / M</th><th class="num">Tok/s</th></tr></thead>
+    <tbody>
+      <tr><td><b>nexus-9-ultra</b></td><td>reasoning</td><td>1M</td><td class="num">$6.00</td><td class="num">$18.00</td><td class="num">92</td></tr>
+      <tr><td><b>nexus-9-flash</b></td><td>chat</td><td>256K</td><td class="num">$0.40</td><td class="num">$1.20</td><td class="num">410</td></tr>
+      <tr><td><b>nexus-mini</b></td><td>chat</td><td>128K</td><td class="num">$0.05</td><td class="num">$0.15</td><td class="num">1,900</td></tr>
+      <tr><td><b>nexus-code-x</b></td><td>code</td><td>256K</td><td class="num">$1.10</td><td class="num">$3.30</td><td class="num">280</td></tr>
+      <tr><td><b>atlas-v2-flux</b></td><td>image</td><td>—</td><td class="num" colspan="3">$0.03 / image · 1024²–4K</td></tr>
+      <tr><td><b>nexus-embed-2</b></td><td>embeddings</td><td>32K</td><td class="num">$0.02</td><td class="num" colspan="2">—</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="center" style="margin-top:18px"><a class="btn ghost" href="api.html">Full model catalog →</a></div>
+</div></section>
+
+<section class="blk" id="integrations"><div class="wrap">
+  <div class="sec-h center" style="text-align:center"><span class="eyebrow">Ecosystem</span>
+    <h2>Drop-in compatible</h2>
+    <p>OpenAI-compatible REST, SDKs for Python / TypeScript / Go / Rust, and native clients for 30+ tools.</p>
+  </div>
+  <div class="grid cols-4">
+    <div class="card center"><span style="font-size:1.7rem">🐍</span><h3>Python SDK</h3><p>pip install ncore</p></div>
+    <div class="card center"><span style="font-size:1.7rem">⚡</span><h3>TypeScript SDK</h3><p>npm i @ncore/sdk</p></div>
+    <div class="card center"><span style="font-size:1.7rem">🦀</span><h3>Go / Rust / Java</h3><p>gRPC + REST gateways</p></div>
+    <div class="card center"><span style="font-size:1.7rem">🧩</span><h3>200+ integrations</h3><p>Cursor, Windsurf, Dify, n8n, LangChain…</p></div>
+  </div>
+</div></section>
+
+<section class="blk" style="background:var(--bg2)"><div class="wrap">
+  <div class="sec-h"><span class="eyebrow">Why NEXCORE</span><h2>Built heavy on purpose</h2></div>
+  <div class="grid cols-3">
+    <div class="card"><h3>🏋️ Scale that doesn't blink</h3><p>Dedicated inference fleets, autoscaling to 10k RPS per key, 1M-token contexts and zero-queue batching for offline workloads.</p></div>
+    <div class="card"><h3>🔒 Enterprise-grade trust</h3><p>SOC 2 Type II, ISO 27001, HIPAA &amp; GDPR modes, data-residency pins, BYO-KMS, private VPC peering in 42 regions.</p></div>
+    <div class="card"><h3>📉 Predictable bills</h3><p>Prepay with up to 30% off, spend alerts, per-project budgets, and an estimator in the Console that models your month before you commit.</p></div>
+  </div>
+</div></section>
+
+<section class="blk"><div class="wrap">
+  <div class="sec-h"><span class="eyebrow">Pricing</span><h2>From your first key to your first million RPS</h2></div>
+  <div class="grid cols-3">
+    <div class="card center"><span class="tag">Free</span><h3>Builder</h3><p class="dim" style="font-size:1.4rem;font-weight:800">$0</p>
+      <p style="margin-top:8px">500 req/day · flash + mini · 20 images · community support</p>
+      <div class="center" style="margin-top:14px"><a class="btn ghost sm" href="console.html">Start free</a></div></div>
+    <div class="card center" style="border-color:var(--acc)"><span class="tag p">Most popular</span><h3>Pro</h3>
+      <p class="dim" style="font-size:1.4rem;font-weight:800">$20 / mo</p>
+      <p style="margin-top:8px">Everything, pay-as-you-go models, 1k images/mo, budget caps, priority TTFT</p>
+      <div class="center" style="margin-top:14px"><a class="btn pri sm" href="pricing.html">Go Pro</a></div></div>
+    <div class="card center"><span class="tag g">Enterprise</span><h3>Fleet</h3>
+      <p class="dim" style="font-size:1.4rem;font-weight:800">Custom</p>
+      <p style="margin-top:8px">Dedicated capacity, VPC, 99.99% SLA, SSO/SAML, 24×7 TAM</p>
+      <div class="center" style="margin-top:14px"><a class="btn ghost sm" href="pricing.html">Talk to us</a></div></div>
+  </div>
+</div></section>
+
+<section class="blk" style="background:var(--bg2)"><div class="wrap">
+  <div class="sec-h"><span class="eyebrow">FAQ</span><h2>Questions, answered</h2></div>
+  <div class="grid cols-2">
+    <div class="card"><h3>Is it OpenAI-compatible?</h3><p>Yes — point any OpenAI client at <code class="mono">https://api.ncore.ai/v1</code> and swap the key. Chat, completions, embeddings and image endpoints all mirror the spec.</p></div>
+    <div class="card"><h3>Can I use this site without a key?</h3><p>The Chat and Image pages run a built-in demo engine so you can feel the UX. Drop in any OpenAI-compatible key in Settings and it goes live with real models.</p></div>
+    <div class="card"><h3>Where does my data go?</h3><p>Optional zero-retention mode. Enterprise gets 30/90-day windows, residency pins and BYO-KMS encryption.</p></div>
+    <div class="card"><h3>What's the uptime?</h3><p>99.99% across 42 regions in 12 months. Multi-region failover happens in under 500 ms.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span class="logo"><span class="mark">N</span> NEXCORE</span>
+  <span id="dbstatus" class="pill">db: connecting…</span>
+  <a href="docs.html">Docs</a><a href="api.html">API</a><a href="pricing.html">Pricing</a><a href="console.html">Console</a>
+  <span class="dim">© 2026 NEXCORE · Built heavy. Backend: GitHub repo <span class="mono">nexcore-db</span>.</span>
+</div></footer>
+
+<div id="settings" class="hidden" style="position:fixed;inset:0;z-index:100;background:#05070fd9;display:grid;place-items:center">
+  <div class="card" style="max-width:460px">
+    <div class="flex between"><h3 style="margin:0">⚙️ Settings</h3><a class="btn ghost sm" href="#" onclick="document.getElementById('settings').classList.add('hidden');return false">✕</a></div>
+    <label class="fld"><span>OpenAI-compatible base URL</span>
+      <input type="text" id="set_base" value="https://api.ncore.ai/v1"></label>
+    <label class="fld"><span>API key (stored locally only)</span>
+      <input type="password" id="set_key" placeholder="sk-…"></label>
+    <label class="fld"><span>Default model</span>
+      <select id="set_model">
+        <option>nexus-9-flash</option><option>nexus-9-ultra</option><option>nexus-mini</option>
+        <option>nexus-code-x</option><option>nexus-vision</option>
+      </select></label>
+    <div class="flex"><button class="btn pri sm" onclick="localStorage.setItem('nc_base',document.getElementById('set_base').value.trim());
+      NC.saveKey(document.getElementById('set_key').value.trim());
+      localStorage.setItem('nc_model',document.getElementById('set_model').value);
+      document.getElementById('settings').classList.add('hidden');">Save</button>
+      <button class="btn ghost sm" onclick="NC.saveKey('');document.getElementById('set_key').value='';document.getElementById('set_base').value='https://api.ncore.ai/v1'">Clear key</button></div>
+    <p class="dim" style="font-size:.78rem;margin-top:12px">Used by Chat, Image and the API playground. Works with OpenAI, Groq, OpenRouter, Together, Cerebras, DeepInfra…</p>
+  </div>
+</div>
+<script src="js/common.js"></script>
+<script src="js/backend.js"></script>
+<script>
+NCB.boot(["models","agents"],{
+ models:d=>{ if(!d||!d.models)return;
+   document.querySelector("#modeltable tbody").innerHTML=d.models.map(m=>
+     `<tr><td><b>${m.id}</b></td><td>${m.kind}</td><td>${m.ctx}</td>
+      <td class="num">${m.price_in!==undefined?"$"+m.price_in.toFixed(2):"–"}</td>
+      <td class="num">${m.price_out!==undefined?"$"+m.price_out.toFixed(2):(m.price_image!==undefined?"$"+m.price_image.toFixed(2)+" / img":"–")}</td>
+      <td class="num">${m.tps!=null?m.tps.toLocaleString():"–"}</td></tr>`).join("");
+   NC.toast("model catalog loaded from GitHub db");
+ }});
+document.addEventListener("DOMContentLoaded",()=>{
+  const b=document.getElementById("set_base"),k=document.getElementById("set_key"),m=document.getElementById("set_model");
+  b.value=localStorage.getItem("nc_base")||b.value; k.value=NC.key();
+  const dm=localStorage.getItem("nc_model"); if(dm) m.value=dm;
+});
+</script>
+</script>
+</body>
+</html>

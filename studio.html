@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Studio — NEXCORE</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+.steps .st{border:1px solid var(--line2);border-radius:9px;padding:8px 12px;font-size:.8rem;color:var(--mut);background:var(--panel)}
+.steps .st.done{color:#54e6a5;border-color:#1d4a37}
+.steps .st.cur{color:#7fa8ff;border-color:#24396a;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.55}}
+.trace{border:1px solid var(--line);border-radius:10px;padding:12px;background:#080d19;font-size:.8rem;max-height:340px;overflow:auto}
+.trace div{padding:6px 8px;border-bottom:1px dashed var(--line)}
+.trace .tool{color:#7fa8ff}.trace .ok{color:#54e6a5}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark">N</span> NEXCORE <small>AI PLATFORM</small></a>
+  <div class="nav-links">
+    <a href="index.html">Overview</a><a href="chat.html">Chat</a><a href="image.html">Image Studio</a>
+    <a href="api.html">API</a><a href="studio.html">Agent Studio</a><a href="pricing.html">Pricing</a>
+    <a href="docs.html">Docs</a><a href="console.html">Console</a>
+    <a href="#" onclick="document.getElementById('settings').classList.remove('hidden');return false">Settings</a>
+  </div>
+</div></nav>
+
+<div class="wrap pad">
+<h1 style="font-size:1.3rem;margin:0 0 4px">🧠 Agent Studio</h1>
+<p class="dim" style="font-size:.85rem;margin-bottom:16px">Compose tool-calling agents with memory, guardrails and live tracing. Runs against the built-in sandbox, or your key.</p>
+
+<div class="grid" style="grid-template-columns:420px 1fr;gap:18px">
+<div class="card">
+  <h3 style="margin-top:0">Agent blueprint</h3>
+  <label class="fld"><span>Name</span><input type="text" id="an" value="support-triage-v1"></label>
+  <label class="fld"><span>Model</span><select id="am">
+    <option>nexus-9-flash</option><option>nexus-9-ultra</option><option>nexus-code-x</option><option>nexus-mini</option>
+  </select></label>
+  <label class="fld"><span>System prompt</span><textarea id="as" rows="4">You are a support-triage agent. Classify tickets, search the knowledge base, draft replies. Never invent policies.</textarea></label>
+  <div class="rowline">
+    <label class="fld"><span>Max steps</span><input type="number" id="ams" value="6" min="1" max="20"></label>
+    <label class="fld"><span>Temp</span><input type="number" id="amt" value="0.4" min="0" max="2" step="0.1"></label>
+  </div>
+  <h4 style="font-size:.8rem;color:var(--dim)">Tools</h4>
+  <div class="flex wrap-gap" style="margin:8px 0">
+    <label class="flex" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="tb1" checked style="width:auto"> web_search</label>
+    <label class="flex" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="tb2" checked style="width:auto"> kb_search</label>
+    <label class="flex" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="tb3" style="width:auto"> code_exec</label>
+    <label class="flex" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="tb4" style="width:auto"> image_gen</label>
+  </div>
+  <h4 style="font-size:.8rem;color:var(--dim)">Guardrails</h4>
+  <div class="flex wrap-gap" style="margin:8px 0">
+    <span class="pill">PII redact</span><span class="pill">injection filter</span><span class="pill">budget $2.00/run</span>
+  </div>
+  <div class="flex"><button class="btn pri" onclick="runAgent()">▶ Run agent</button>
+  <button class="btn ghost sm" onclick="saveAgent()">💾 Save</button></div>
+</div>
+
+<div>
+  <div class="card">
+    <h3 style="margin-top:0">Test task</h3>
+    <input type="text" id="task" value="Triage: 'My invoices doubled this month, refund please'" style="margin-bottom:10px">
+    <div class="steps" id="steps"></div>
+    <div style="margin:12px 0"><h4 style="font-size:.8rem;color:var(--dim)">Trace</h4><div class="trace" id="trace"><div class="dim">press Run</div></div></div>
+    <h4 style="font-size:.8rem;color:var(--dim)">Final answer</h4>
+    <pre id="ans" style="min-height:60px">// …</pre>
+  </div>
+</div>
+</div>
+</div>
+
+<div id="settings" class="hidden" style="position:fixed;inset:0;z-index:100;background:#05070fd9;display:grid;place-items:center">
+  <div class="card" style="max-width:460px">
+    <div class="flex between"><h3 style="margin:0">⚙️ Settings</h3><a class="btn ghost sm" href="#" onclick="document.getElementById('settings').classList.add('hidden');return false">✕</a></div>
+    <label class="fld"><span>OpenAI-compatible base URL</span><input type="text" id="set_base" value="https://api.ncore.ai/v1"></label>
+    <label class="fld"><span>API key (stored locally only)</span><input type="password" id="set_key" placeholder="sk-…"></label>
+    <div class="flex"><button class="btn pri sm" onclick="localStorage.setItem('nc_base',document.getElementById('set_base').value.trim());NC.saveKey(document.getElementById('set_key').value.trim());document.getElementById('settings').classList.add('hidden')">Save</button>
+      <button class="btn ghost sm" onclick="NC.saveKey('');document.getElementById('set_key').value=''">Clear</button></div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+document.getElementById("set_base").value=localStorage.getItem("nc_base")||"https://api.ncore.ai/v1";
+document.getElementById("set_key").value=NC.key();
+function toolOn(id){return document.getElementById(id).checked}
+function saveAgent(){
+  const a={n:document.getElementById("an").value,m:document.getElementById("am").value,
+    p:document.getElementById("as").value,t:[toolOn("tb1")&&"web_search",toolOn("tb2")&&"kb_search",
+    toolOn("tb3")&&"code_exec",toolOn("tb4")&&"image_gen"].filter(Boolean)};
+  const all=JSON.parse(localStorage.getItem("nc_agents")||"[]");
+  all.push(a); localStorage.setItem("nc_agents",JSON.stringify(all));
+  NC.toast("Agent '"+a.n+"' saved to console");
+}
+function stepShow(list,cur){
+  document.getElementById("steps").innerHTML=list.map((s,i)=>
+    `<span class="st ${i<cur?"done":i===cur?"cur":""}">${i<cur?"✓":"◦"} ${s}</span>`).join("");
+}
+async function runAgent(){
+  const task=document.getElementById("task").value;
+  const names=["intent parse","kb_search","draft reply","guardrail check"];
+  const tr=document.getElementById("trace"); tr.innerHTML="";
+  stepShow(names,0);
+  const lines=[
+   `{"step":0,"tool":"planner","task":"${task}","ms":14}`,
+   `{"step":1,"tool":"kb_search","hits":["billing/pricing-v3","billing/invoice-faq"],"score":0.93,"ms":210}`,
+   `{"step":2,"tool":"draft","model":"${document.getElementById("am").value}","out":"Possible double-billing — checking invoice #4417…","ms":1420}`,
+   `{"step":3,"tool":"guardrail","pii":"0","injection":"none","budget":"$0.011 / $2.00","ms":6}`];
+  for(let i=0;i<lines.length;i++){
+    stepShow(names,i);
+    tr.innerHTML+=`<div><span class="tool">[step ${i}]</span> ${lines[i]}</div>`; tr.scrollTop=tr.scrollHeight;
+    await new Promise(r=>setTimeout(r,420));
+    stepShow(names,i+1);
+  }
+  const ans=document.getElementById("ans");
+  ans.textContent="";
+  NC.stream(ans,
+`CLASSIFICATION: billing > suspected double-charge (confidence 0.93)
+ACTION: hold refund pending invoice audit #4417; draft apology + 24h ETA.
+POLICY: per kb/billing/refund-sla, auto-approve credit up to $200.
+DRAFT:
+"Hi Sam — I've confirmed invoice #4417 was applied twice. I've queued a full refund and a $50 service credit, both land within 24h. Sorry for the noise. — NEXCORE support"
+TRACE: 4 steps · 1.7s · $0.011 · 0 PII leaks`);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Console — NEXCORE</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark">N</span> NEXCORE <small>AI PLATFORM</small></a>
+  <div class="nav-links">
+    <a href="index.html">Overview</a><a href="chat.html">Chat</a><a href="image.html">Image Studio</a>
+    <a href="api.html">API</a><a href="studio.html">Agent Studio</a><a href="pricing.html">Pricing</a>
+    <a href="docs.html">Docs</a><a href="console.html">Console</a>
+    <a href="#" onclick="document.getElementById('settings').classList.remove('hidden');return false">Settings</a>
+  </div>
+  <span class="pill ok">● Pro · all regions</span>
+</div></nav>
+
+<div class="wrap pad">
+<div class="flex between wrap-gap" style="margin-bottom:16px">
+  <h1 style="font-size:1.3rem;margin:0">📊 Console — <span class="mono" style="font-size:1rem">acme-dev</span></h1>
+  <button class="btn ghost sm" onclick="NC.toast('Invite mailer sent to team')">+ Invite team</button>
+</div>
+
+<div class="grid cols-4">
+  <div class="stat"><b id="uk">4 keys</b><span>API keys</span></div>
+  <div class="stat"><b>1.9M</b><span>req this month</span></div>
+  <div class="stat"><b>$86.40</b><span>spend / mo</span></div>
+  <div class="stat"><b>99.99%</b><span>uptime 30d</span></div>
+</div>
+
+<div class="grid cols-2" style="margin-top:18px">
+<div class="card">
+  <div class="flex between"><h3 style="margin:0">Usage · last 14 days</h3><span class="pill" id="usegtoggle">chat reqs</span></div>
+  <canvas id="chart" width="600" height="220" style="width:100%;margin-top:10px"></canvas>
+</div>
+<div class="card">
+  <div class="flex between"><h3 style="margin:0">🔑 API keys</h3><button class="btn pri sm" onclick="newKey()">+ New key</button></div>
+  <table id="keys"><thead><tr><th>Name</th><th>Prefix</th><th>Scope</th><th>Budget</th><th></th></tr></thead><tbody></tbody></table>
+</div>
+<div class="card">
+  <h3 style="margin-top:0">Model health</h3>
+  <table><thead><tr><th>Model</th><th>Region</th><th>TTFT p50</th><th>Status</th></tr></thead><tbody>
+    <tr><td>nexus-9-flash</td><td>us-east</td><td>38 ms</td><td><span class="pill ok">● healthy</span></td></tr>
+    <tr><td>nexus-9-ultra</td><td>us-east</td><td>412 ms</td><td><span class="pill ok">● healthy</span></td></tr>
+    <tr><td>atlas-v2-flux</td><td>eu-west</td><td>3.1 s</td><td><span class="pill warn">▲ degraded</span></td></tr>
+    <tr><td>nexus-embed-2</td><td>global</td><td>11 ms</td><td><span class="pill ok">● healthy</span></td></tr>
+  </tbody></table>
+</div>
+<div class="card">
+  <h3 style="margin-top:0">🤖 Saved agents</h3>
+  <div id="agents"><p class="dim">None yet — save one from <a href="studio.html">Agent Studio</a>.</p></div>
+</div>
+</div>
+</div>
+
+<div id="settings" class="hidden" style="position:fixed;inset:0;z-index:100;background:#05070fd9;display:grid;place-items:center">
+  <div class="card" style="max-width:460px">
+    <div class="flex between"><h3 style="margin:0">⚙️ Settings</h3><a class="btn ghost sm" href="#" onclick="document.getElementById('settings').classList.add('hidden');return false">✕</a></div>
+    <label class="fld"><span>OpenAI-compatible base URL</span><input type="text" id="set_base" value="https://api.ncore.ai/v1"></label>
+    <label class="fld"><span>API key (stored locally only)</span><input type="password" id="set_key" placeholder="sk-…"></label>
+    <div class="flex"><button class="btn pri sm" onclick="localStorage.setItem('nc_base',document.getElementById('set_base').value.trim());NC.saveKey(document.getElementById('set_key').value.trim());document.getElementById('settings').classList.add('hidden')">Save</button>
+      <button class="btn ghost sm" onclick="NC.saveKey('');document.getElementById('set_key').value=''">Clear</button></div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+document.getElementById("set_base").value=localStorage.getItem("nc_base")||"https://api.ncore.ai/v1";
+document.getElementById("set_key").value=NC.key();
+
+/* keys (local demo persistence) */
+function keys(){try{return JSON.parse(localStorage.getItem("nc_keys"))||[]}catch{return[]}}
+function drawKeys(){
+  const k=keys(),tb=document.querySelector("#keys tbody");
+  document.getElementById("uk").textContent=k.length+" keys";
+  tb.innerHTML=k.map((x,i)=>`<tr><td>${x.n}</td><td class="mono dim">${x.p}…</td><td class="dim">${x.s}</td>
+    <td class="dim">${x.b||"∞"}</td><td><button class="btn danger sm" onclick="delKey(${i})">✕</button></td></tr>`).join("")
+    ||'<tr><td colspan="5" class="dim">No keys yet.</td></tr>';
+}
+function newKey(){
+  const n=prompt("Key name?","prod-chat"); if(n===null)return;
+  const p="nc_live_"+Array.from({length:20},()=> "abcdefghjkmnpqrstuvwxyz0123456789"[Math.floor(Math.random()*31)]).join("");
+  keys().push({n,p:p.slice(0,10),s:"chat+images",b:"$50/mo"});
+  localStorage.setItem("nc_keys",JSON.stringify(keys()));
+  NC.toast("Key created — copy it now, it's shown once"); prompt("Copy your new key:",p);
+  drawKeys();
+}
+function delKey(i){const k=keys();k.splice(i,1);localStorage.setItem("nc_keys",JSON.stringify(k));drawKeys();NC.toast("Key revoked");}
+
+/* usage chart */
+function drawChart(){
+  const c=document.getElementById("chart"),x=c.getContext("2d"),W=c.width,H=c.height;
+  const chat=[42,55,48,61,58,45,38,41,52,64,71,58,49,62],img=[12,18,15,22,19,14,10,9,16,25,31,22,18,26];
+  const d=document.getElementById("usegtoggle").textContent.includes("img")?img:chat;
+  const max=Math.max(...d)*1.15;
+  x.clearRect(0,0,W,H);
+  x.strokeStyle="#1c2740";for(let i=0;i<5;i++){const y=H-24-(H-40)*i/4;x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();}
+  const bw=W/d.length;
+  d.forEach((v,i)=>{const h=(v/max)*(H-40),bx=i*bw+bw*0.18,by=H-24-h;
+    const g=x.createLinearGradient(0,by,0,by+h);g.addColorStop(0,"#4da3ff");g.addColorStop(1,"#9b6bff");
+    x.fillStyle=g;
+    x.beginPath();
+    if(x.roundRect){x.roundRect(bx,by,bw*0.64,h,4);}else{x.rect(bx,by,bw*0.64,h);}
+    x.fill();});
+  x.fillStyle="#5b6a8f";x.font="11px monospace";
+  d.forEach((v,i)=>{x.fillText(v,i*bw+bw*0.18,14);});
+}
+document.getElementById("usegtoggle").onclick=()=>{
+  const t=document.getElementById("usegtoggle");
+  t.textContent=t.textContent==="chat reqs"?"images rendered":"chat reqs"; drawChart();};
+
+/* agents — local + GitHub db */
+function drawAgents(){
+  const local=JSON.parse(localStorage.getItem("nc_agents")||"[]");
+  const db=(NCB._dbAgents||[]).map(g=>({n:g.n,m:g.m,t:g.tools,db:true,desc:g.desc}));
+  const a=local.concat(db);
+  document.getElementById("agents").innerHTML=a.length?
+    a.map((g,i)=>`<div class="flex between" style="padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem">
+      <span><b>${g.n}</b> <span class="dim">· ${g.m} · ${(g.t||[]).length} tools ${g.db?'· <span class="tag g">github db</span>':""}</span></span>
+      ${g.db?"":"<button class='btn ghost sm' onclick='delAgent("+i+")'>✕</button>"}</div>`).join("")
+    :'<p class="dim">None yet — save one from <a href="studio.html">Agent Studio</a>.</p>';
+}
+function delAgent(i){const a=JSON.parse(localStorage.getItem("nc_agents")||"[]");a.splice(i,1);
+  localStorage.setItem("nc_agents",JSON.stringify(a));drawAgents();}
+
+drawKeys();drawChart();drawAgents();
+</script>
+<script src="js/backend.js"></script>
+<script>
+NCB.boot(["agents","models"],{agents:d=>{if(d&&d.agents){NCB._dbAgents=d.agents;drawAgents();NC.toast("agents loaded from GitHub db");}}});
+</script>
+</body>
+</html>

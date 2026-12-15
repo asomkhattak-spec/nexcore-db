@@ -1,0 +1,68 @@
+{
+ "plans": [
+  {
+   "name": "Builder",
+   "price": 0,
+   "tag": "free",
+   "feats": [
+    "500 req/day",
+    "flash + mini",
+    "20 images",
+    "community support"
+   ]
+  },
+  {
+   "name": "Pro",
+   "price": 20,
+   "tag": "popular",
+   "feats": [
+    "pay-as-you-go models",
+    "1k images/mo",
+    "budget caps",
+    "priority TTFT"
+   ]
+  },
+  {
+   "name": "Fleet",
+   "price": null,
+   "tag": "enterprise",
+   "feats": [
+    "dedicated capacity",
+    "VPC",
+    "99.99% SLA",
+    "SSO/SAML",
+    "24x7 TAM"
+   ]
+  }
+ ],
+ "rate_card": [
+  {
+   "item": "nexus-9-flash in/out",
+   "unit": "$0.40 / $1.20 per M tok"
+  },
+  {
+   "item": "nexus-9-ultra in/out",
+   "unit": "$6.00 / $18.00 per M tok"
+  },
+  {
+   "item": "nexus-mini in/out",
+   "unit": "$0.05 / $0.15 per M tok"
+  },
+  {
+   "item": "atlas-v2-flux image",
+   "unit": "$0.03 each - 4K +$0.05"
+  },
+  {
+   "item": "nexus-embed-2",
+   "unit": "$0.02 per M tok"
+  },
+  {
+   "item": "Commit 3mo",
+   "unit": "10% off"
+  },
+  {
+   "item": "Commit 12mo",
+   "unit": "30% off"
+  }
+ ]
+}

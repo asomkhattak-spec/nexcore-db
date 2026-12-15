@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API Reference — NEXCORE</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.ep{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.ep .h{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--panel);cursor:pointer}
+.ep .m{font-weight:800;font-size:.8rem;padding:3px 9px;border-radius:6px}
+.m.get{background:#0d2b20;color:#54e6a5}.m.post{background:#1a2c54;color:#7fa8ff}
+.ep .p{margin-left:auto;font-family:monospace;font-size:.82rem;color:var(--mut)}
+.ep .b{display:none;padding:14px;background:#080d19}
+.ep.open .b{display:block}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark">N</span> NEXCORE <small>AI PLATFORM</small></a>
+  <div class="nav-links">
+    <a href="index.html">Overview</a><a href="chat.html">Chat</a><a href="image.html">Image Studio</a>
+    <a href="api.html">API</a><a href="studio.html">Agent Studio</a><a href="pricing.html">Pricing</a>
+    <a href="docs.html">Docs</a><a href="console.html">Console</a>
+    <a href="#" onclick="document.getElementById('settings').classList.remove('hidden');return false">Settings</a>
+  </div>
+  <a class="btn pri sm" href="console.html">Get key →</a>
+</div></nav>
+
+<div class="wrap pad">
+<h1 style="font-size:1.3rem;margin:0 0 4px">🔌 API Reference</h1>
+<p class="dim" style="font-size:.85rem;margin-bottom:14px">Base: <code class="mono" id="baselabel">https://api.ncore.ai/v1</code> · Auth: <code class="mono">Authorization: Bearer nc_live_…</code> · OpenAI-compatible</p>
+
+<div class="card" style="margin-bottom:20px">
+  <div class="flex between wrap-gap"><h3 style="margin:0">🧪 Playground</h3>
+    <span class="pill" id="pgmode">demo mode</span></div>
+  <div class="rowline" style="margin:12px 0">
+    <select id="ep" style="max-width:320px">
+      <option value="chat">POST /chat/completions</option>
+      <option value="embed">POST /embeddings</option>
+      <option value="image">POST /images/generations</option>
+      <option value="models">GET /models</option>
+    </select>
+    <input type="password" id="pgkey" placeholder="API key (local only)" style="max-width:260px">
+    <button class="btn pri sm" onclick="playground()">▶ Run</button>
+  </div>
+  <pre id="pgreq" class="mono"></pre>
+  <pre id="pgres" class="mono" style="margin-top:10px">// press Run</pre>
+</div>
+
+<div id="eps"></div>
+
+<div class="card" style="margin-top:22px">
+  <h3>📦 SDK &amp; code samples</h3>
+  <div class="flex wrap-gap" style="margin:10px 0">
+    <button class="btn ghost sm" onclick="snip('py')">Python</button>
+    <button class="btn ghost sm" onclick="snip('js')">TypeScript</button>
+    <button class="btn ghost sm" onclick="snip('curl')">cURL</button>
+  </div>
+  <pre id="snip" class="mono"></pre>
+</div>
+</div>
+
+<div id="settings" class="hidden" style="position:fixed;inset:0;z-index:100;background:#05070fd9;display:grid;place-items:center">
+  <div class="card" style="max-width:460px">
+    <div class="flex between"><h3 style="margin:0">⚙️ Settings</h3><a class="btn ghost sm" href="#" onclick="document.getElementById('settings').classList.add('hidden');return false">✕</a></div>
+    <label class="fld"><span>OpenAI-compatible base URL</span><input type="text" id="set_base" value="https://api.ncore.ai/v1"></label>
+    <label class="fld"><span>API key (stored locally only)</span><input type="password" id="set_key" placeholder="sk-…"></label>
+    <div class="flex"><button class="btn pri sm" onclick="localStorage.setItem('nc_base',document.getElementById('set_base').value.trim());NC.saveKey(document.getElementById('set_key').value.trim());document.getElementById('settings').classList.add('hidden');syncBase()">Save</button>
+      <button class="btn ghost sm" onclick="NC.saveKey('');document.getElementById('set_key').value=''">Clear</button></div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+const EPS=[
+ {m:"GET",p:"/models",t:"List models",d:"All available model IDs, modalities and context sizes.",
+  r:{data:[{id:"nexus-9-flash",modalities:["text"],context:262144},{id:"nexus-9-ultra",modalities:["text"],context:1048576},{id:"atlas-v2-flux",modalities:["image"],size_max:"4096"}]}},
+ {m:"POST",p:"/chat/completions",t:"Chat completions",d:"Streaming + non-streaming, tool calls, structured outputs, thinking budgets.",
+  b:{model:"nexus-9-flash",messages:[{role:"user",content:"Explain KV-cache in 2 lines"}],temperature:0.7,stream:false},
+  r:{choices:[{message:{role:"assistant",content:"A KV-cache stores per-layer key/value tensors so new tokens attend to prior context in O(1) per step instead of recomputing the full attention matrix."}}]}},
+ {m:"POST",p:"/embeddings",t:"Embeddings",d:"nexus-embed-2 → 4096-dim vectors, 100+ languages, $0.02/M tokens.",
+  b:{model:"nexus-embed-2",input:"super heavyweight ai platform",dimensions:512},
+  r:{data:[{embedding:"[0.013, -0.041, … 4096 dims]"}],usage:{prompt_tokens:8}}},
+ {m:"POST",p:"/images/generations",t:"Image generation",d:"atlas-v2-flux up to 4096². Returns base64 or a signed URL.",
+  b:{model:"atlas-v2-flux",prompt:"neon dragon, cinematic",size:"1024x1024",n:1},
+  r:{data:[{url:"https://cdn.ncore.ai/img/…",revised_prompt:"neon dragon, cinematic, 8k"}]}},
+ {m:"GET",p:"/vectors/search",t:"RAG search (private)",d:"Hybrid vector + keyword retrieval across managed stores with reranking.",
+  r:{hits:[{id:"doc_42",score:0.91,snippet:"NEXCORE pricing tiers…"}]}}
+];
+document.getElementById("eps").innerHTML=EPS.map((e,i)=>`
+ <div class="ep" id="epx${i}"><div class="h" onclick="this.parentNode.classList.toggle('open')">
+   <span class="m ${e.m.toLowerCase()}">${e.m}</span><span class="p mono">${e.p}</span></div>
+ <div class="b"><h3 style="margin:0">${e.t}</h3><p class="dim" style="font-size:.85rem">${e.d}</p>
+ ${e.b?`<h4 style="font-size:.8rem;color:var(--dim)">Request body</h4><pre class="mono">${JSON.stringify(e.b,null,2).replace(/</g,"&lt;")}</pre>`:""}
+ ${e.r?`<h4 style="font-size:.8rem;color:var(--dim)">Example response</h4><pre class="mono">${JSON.stringify(e.r,null,2).replace(/</g,"&lt;")}</pre>`:""}
+ ${e.m==="POST"?`<button class="btn ghost sm" onclick="tryEp('${i}')">▶ Try it</button>`:""}</div></div>`).join("");
+const SNI={
+py:`import ncore
+nc = ncore.NCore(base_url="https://api.ncore.ai/v1")
+r = nc.chat.create(model="nexus-9-flash",
+    messages=[{"role":"user","content":"Explain KV-cache in 2 lines"}])
+print(r.choices[0].message.content)`,
+js:`import NCore from "@ncore/sdk";
+const nc = new NCore({ baseURL: "https://api.ncore.ai/v1" });
+const r = await nc.chat.create({
+  model: "nexus-9-flash",
+  messages: [{ role: "user", content: "Explain KV-cache in 2 lines" }],
+});
+console.log(r.choices[0].message.content);`,
+curl:`curl https://api.ncore.ai/v1/chat/completions \\
+  -H "Authorization: Bearer $NCCORE_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"nexus-9-flash","messages":[{"role":"user","content":"Explain KV-cache in 2 lines"}]}'`};
+function snip(k){document.getElementById("snip").textContent=SNI[k];}
+snip("py");
+const SPEC={chat:{verb:"POST",path:"/chat/completions",body:EPS[1].b},
+            embed:{verb:"POST",path:"/embeddings",body:EPS[2].b},
+            image:{verb:"POST",path:"/images/generations",body:EPS[3].b},
+            models:{verb:"GET",path:"/models",body:null}};
+function buildReq(){
+  const s=SPEC[document.getElementById("ep").value];
+  document.getElementById("pgreq").textContent = s.body
+    ? `${s.verb} ${s.path}\nAuthorization: Bearer <key>\n\n${JSON.stringify(s.body,null,2)}`
+    : `${s.verb} ${s.path}\nAuthorization: Bearer <key>`;
+}
+function tryEp(i){
+  const e=EPS[i];
+  document.getElementById("ep").value={chat:"chat",embed:"embed",image:"image"}[e.p]||"chat";
+  buildReq(); playground();
+}
+function syncBase(){
+  const b=(localStorage.getItem("nc_base")||"https://api.ncore.ai/v1").replace(/\/v1\/v1/,"/v1");
+  document.getElementById("baselabel").textContent=b;
+  document.getElementById("pgkey").value=NC.key();
+  const live=!!NC.key(),el=document.getElementById("pgmode");
+  el.textContent=live?"LIVE · real endpoint":"demo mode"; el.className="pill "+(live?"ok":"warn");
+}
+async function playground(){
+  const m=document.getElementById("ep").value,key=document.getElementById("pgkey").value.trim()||NC.key();
+  document.getElementById("pgkey").value=key;
+  const res=document.getElementById("pgres"),s=SPEC[m];
+  if(!key){
+    let out;
+    if(m==="chat") out={choices:[{message:{role:"assistant",content:NC.demoReply("Explain KV-cache in 2 lines")}}]};
+    else if(m==="embed") out={data:[{embedding:"[0.013, -0.041, … 4096 dims]"}]};
+    else if(m==="image") out={data:[{url:"https://image.pollinations.ai/prompt/neon%20dragon%2C%20cinematic?width=1024&height=1024&model=flux&nologo=true"}]};
+    else out={data:["nexus-9-flash","nexus-9-ultra","nexus-mini","nexus-code-x","nexus-vision","atlas-v2-flux"]};
+    res.textContent=JSON.stringify(out,null,2)+"\n\n// demo response — add an API key to hit the real endpoint";
+    return;
+  }
+  res.textContent="⏳ running…";
+  try{
+    const base=(localStorage.getItem("nc_base")||"https://api.ncore.ai/v1").replace(/\/$/,"");
+    const r=await fetch(base+s.path,{method:s.verb,
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+      ...(s.body?{body:JSON.stringify(s.body)}:{})});
+    const t=await r.text();
+    res.textContent=(r.ok?"✅":"❌")+" "+r.status+" "+s.path+"\n"+t.slice(0,4000);
+  }catch(e){
+    res.textContent="❌ network/CORS error: "+e.message+
+      "\n\nDemo fallback:\n"+JSON.stringify({choices:[{message:{content:NC.demoReply("KV-cache")}}]},null,2);
+  }
+}
+document.getElementById("ep").addEventListener("change",buildReq);
+document.getElementById("set_base").value=localStorage.getItem("nc_base")||"https://api.ncore.ai/v1";
+document.getElementById("set_key").value=NC.key();
+buildReq(); syncBase();
+</script>
+</body>
+</html>

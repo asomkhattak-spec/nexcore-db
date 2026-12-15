@@ -1,0 +1,30 @@
+{
+ "agents": [
+  {
+   "n": "support-triage-v1",
+   "m": "nexus-9-flash",
+   "tools": [
+    "web_search",
+    "kb_search"
+   ],
+   "desc": "Classify tickets, search KB, draft replies."
+  },
+  {
+   "n": "doc-writer",
+   "m": "nexus-code-x",
+   "tools": [
+    "code_exec"
+   ],
+   "desc": "Generates and validates docs for API changes."
+  },
+  {
+   "n": "pricing-audit",
+   "m": "nexus-9-ultra",
+   "tools": [
+    "web_search",
+    "kb_search"
+   ],
+   "desc": "Weekly rate-card audit vs competitor snapshots."
+  }
+ ]
+}

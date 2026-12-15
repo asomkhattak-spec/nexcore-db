@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docs — NEXCORE</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.toc{position:sticky;top:80px;width:220px;flex-shrink:0;font-size:.86rem}
+.toc a{display:block;padding:5px 9px;border-radius:7px;color:var(--mut)}
+.toc a:hover{background:var(--panel);color:var(--txt);text-decoration:none}
+@media(max-width:800px){.docs{flex-direction:column}.toc{width:100%;position:static}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark">N</span> NEXCORE <small>AI PLATFORM</small></a>
+  <div class="nav-links">
+    <a href="index.html">Overview</a><a href="chat.html">Chat</a><a href="image.html">Image Studio</a>
+    <a href="api.html">API</a><a href="studio.html">Agent Studio</a><a href="pricing.html">Pricing</a>
+    <a href="docs.html">Docs</a><a href="console.html">Console</a>
+    <a href="#" onclick="document.getElementById('settings').classList.remove('hidden');return false">Settings</a>
+  </div>
+</div></nav>
+
+<div class="wrap pad"><div class="docs flex" style="gap:26px">
+<div class="toc"><b style="font-size:.72rem;color:var(--dim);letter-spacing:.1em">ON THIS PAGE</b>
+  <a href="#quickstart">Quickstart</a><a href="#auth">Authentication</a><a href="#chat">Chat completions</a>
+  <a href="#stream">Streaming</a><a href="#images">Images</a><a href="#embeds">Embeddings + RAG</a>
+  <a href="#errors">Errors &amp; limits</a><a href="#webhooks">Webhooks</a></div>
+<div style="flex:1;min-width:0">
+  <h2 id="quickstart">🚀 Quickstart</h2>
+  <p class="dim">Five minutes to your first call.</p>
+  <pre class="mono">1.  Create a key:  Console → API keys → “New key”
+2.  Install:       pip install ncore        # or npm i @ncore/sdk
+3.  First call:    (below)
+4.  Stream:        set stream=true, same shape, SSE events
+5.  Scale:         budget caps + spend alerts in the Console</pre>
+
+  <h2 id="auth">🔑 Authentication</h2>
+  <pre class="mono">curl https://api.ncore.ai/v1/models \
+  -H "Authorization: Bearer $NCCORE_API_KEY"</pre>
+  <p class="dim">Keys are scoped (chat / images / embeddings / admin). Rotate without downtime — old keys stay valid for 72h.</p>
+
+  <h2 id="chat">💬 Chat completions</h2>
+  <pre class="mono">POST /v1/chat/completions
+{
+  "model": "nexus-9-flash",
+  "messages": [{"role":"user","content":"Hi"}],
+  "temperature": 0.7,
+  "response_format": {"type": "json_schema"},   // optional
+  "tools": [{"type":"function","function":{"name":"kb_search","parameters":{...}}}]
+}</pre>
+
+  <h2 id="stream">📡 Streaming (SSE)</h2>
+  <pre class="mono">POST /v1/chat/completions  {"stream": true, ...}
+event: chunk   data: {"choices":[{"delta":{"content":"KV"}}]}
+event: chunk   data: {"choices":[{"delta":{"content":"-cache"}}]}
+event: done    data: {"usage":{"prompt_tokens":12,"completion_tokens":41}}</pre>
+
+  <h2 id="images">🖼️ Images</h2>
+  <pre class="mono">POST /v1/images/generations
+{"model":"atlas-v2-flux","prompt":"neon dragon","size":"2048x2048","n":1}
+→ {"data":[{"url":"…signed 24h","revised_prompt":"…"}]}</pre>
+
+  <h2 id="embeds">🔍 Embeddings + RAG</h2>
+  <pre class="mono">POST /v1/embeddings {"model":"nexus-embed-2","input":["text…"],"dimensions":512}
+GET  /v1/vectors/search {"q":"refund policy","store":"kb-main","k":8,"rerank":true}</pre>
+
+  <h2 id="errors">⚠️ Errors &amp; limits</h2>
+  <table><thead><tr><th>Code</th><th>Meaning</th><th>Retry?</th></tr></thead><tbody>
+    <tr><td class="mono">401</td><td>bad/missing key</td><td>no</td></tr>
+    <tr><td class="mono">403</td><td>key lacks scope / budget cap hit</td><td>no</td></tr>
+    <tr><td class="mono">408</td><td>request timeout</td><td>yes</td></tr>
+    <tr><td class="mono">429</td><td>rate limited (see X-ncore-rl-* headers)</td><td>exponential backoff</td></tr>
+    <tr><td class="mono">5xx</td><td>provider error, retried internally</td><td>yes</td></tr>
+  </tbody></table>
+
+  <h2 id="webhooks">🪝 Webhooks</h2>
+  <pre class="mono">events: key.created · budget.alert · run.finished · image.ready
+verify:  X-NCore-Signature = HMAC-SHA256(secret, rawBody)
+delivery: 5 retries over 24h, idempotency-key on every event</pre>
+</div>
+</div></div>
+
+<div id="settings" class="hidden" style="position:fixed;inset:0;z-index:100;background:#05070fd9;display:grid;place-items:center">
+  <div class="card" style="max-width:460px">
+    <div class="flex between"><h3 style="margin:0">⚙️ Settings</h3><a class="btn ghost sm" href="#" onclick="document.getElementById('settings').classList.add('hidden');return false">✕</a></div>
+    <label class="fld"><span>OpenAI-compatible base URL</span><input type="text" id="set_base" value="https://api.ncore.ai/v1"></label>
+    <label class="fld"><span>API key (stored locally only)</span><input type="password" id="set_key" placeholder="sk-…"></label>
+    <div class="flex"><button class="btn pri sm" onclick="localStorage.setItem('nc_base',document.getElementById('set_base').value.trim());NC.saveKey(document.getElementById('set_key').value.trim());document.getElementById('settings').classList.add('hidden')">Save</button>
+      <button class="btn ghost sm" onclick="NC.saveKey('');document.getElementById('set_key').value=''">Clear</button></div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+document.getElementById("set_base").value=localStorage.getItem("nc_base")||"https://api.ncore.ai/v1";
+document.getElementById("set_key").value=NC.key();
+</script>
+</body>
+</html>

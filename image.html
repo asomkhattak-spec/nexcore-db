@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image Studio — NEXCORE</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.gitem{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gitem img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#0a0f1d}
+.gitem .cap{padding:8px 10px;font-size:.76rem;color:var(--mut)}
+.spin{width:120px;height:120px;margin:26px auto;border-radius:16px;background:var(--grad);
+  animation:pulse 1.2s ease-in-out infinite;display:grid;place-items:center;color:#fff;font-weight:800}
+@keyframes pulse{50%{transform:scale(.92);opacity:.75}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark">N</span> NEXCORE <small>AI PLATFORM</small></a>
+  <div class="nav-links">
+    <a href="index.html">Overview</a><a href="chat.html">Chat</a><a href="image.html">Image Studio</a>
+    <a href="api.html">API</a><a href="studio.html">Agent Studio</a><a href="pricing.html">Pricing</a>
+    <a href="docs.html">Docs</a><a href="console.html">Console</a>
+    <a href="#" onclick="document.getElementById('settings').classList.remove('hidden');return false">Settings</a>
+  </div>
+  <a class="btn pri sm" href="api.html">API →</a>
+</div></nav>
+
+<div class="wrap pad"><h1 style="font-size:1.3rem;margin:0 0 4px">🖼️ Image Studio</h1>
+<p class="dim" style="font-size:.85rem;margin-bottom:18px">Atlas-v2 flux, up to 4K. Zero-key: uses the open Pollinations flux backend so it works out of the box.</p>
+
+<div class="grid" style="grid-template-columns:380px 1fr;gap:18px">
+<div class="card">
+  <label class="fld"><span>Prompt</span>
+    <textarea id="p" rows="4" placeholder="cyberpunk city at dusk, neon rain, cinematic, 8k"></textarea></label>
+  <label class="fld"><span>Negative prompt (optional)</span>
+    <input type="text" id="np" placeholder="blurry, low detail, watermark"></label>
+  <div class="rowline">
+    <label class="fld"><span>Style</span><select id="style">
+      <option value="">none</option><option>photoreal</option><option>anime</option>
+      <option>oil painting</option><option>3d render</option><option>watercolor</option>
+      <option>pixel art</option><option>isometric</option><option>noir</option></select></label>
+    <label class="fld"><span>Aspect</span><select id="ar">
+      <option value="1024x1024">1:1</option><option value="1280x720">16:9</option>
+      <option value="720x1280">9:16</option><option value="1344x768">16:9 wide</option>
+      <option value="4096x4096">4K square</option></select></label>
+  </div>
+  <div class="rowline">
+    <label class="fld"><span>Batch</span><input type="number" id="n" value="1" min="1" max="4"></label>
+    <label class="fld"><span>Seed (blank = random)</span><input type="number" id="seed"></label>
+    <label class="fld"><span>Strength 0–1</span><input type="number" id="cs" value="0.6" step="0.05" min="0" max="1"></label>
+  </div>
+  <button class="btn pri" style="width:100%" id="go" onclick="gen()">⚡ Generate</button>
+  <p class="dim" style="font-size:.75rem;margin-top:10px">Each image ≈ $0.03 · 1024² in ~3s · 4K in ~20s</p>
+</div>
+
+<div>
+  <div id="stage" class="card center"><p class="dim">Your render will appear here.</p></div>
+  <h3 style="margin:20px 0 10px">🕘 History <span class="dim" id="hcount" style="font-size:.8rem"></span></h3>
+  <div class="gallery" id="gal"></div>
+</div>
+</div>
+</div>
+
+<div id="settings" class="hidden" style="position:fixed;inset:0;z-index:100;background:#05070fd9;display:grid;place-items:center">
+  <div class="card" style="max-width:460px">
+    <div class="flex between"><h3 style="margin:0">⚙️ Settings</h3><a class="btn ghost sm" href="#" onclick="document.getElementById('settings').classList.add('hidden');return false">✕</a></div>
+    <label class="fld"><span>OpenAI-compatible base URL</span><input type="text" id="set_base" value="https://api.ncore.ai/v1"></label>
+    <label class="fld"><span>API key (stored locally only)</span><input type="password" id="set_key" placeholder="sk-…"></label>
+    <div class="flex"><button class="btn pri sm" onclick="localStorage.setItem('nc_base',document.getElementById('set_base').value.trim());NC.saveKey(document.getElementById('set_key').value.trim());document.getElementById('settings').classList.add('hidden')">Save</button>
+      <button class="btn ghost sm" onclick="NC.saveKey('');document.getElementById('set_key').value=''">Clear</button></div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+document.getElementById("set_base").value=localStorage.getItem("nc_base")||"https://api.ncore.ai/v1";
+document.getElementById("set_key").value=NC.key();
+const HIST_KEY="nc_images";
+function loadHist(){try{return JSON.parse(localStorage.getItem(HIST_KEY))||[]}catch{return[]}}
+function saveHist(h){localStorage.setItem(HIST_KEY,JSON.stringify(h.slice(0,24)))}
+function drawHist(){
+  const h=loadHist(),gal=document.getElementById("gal");
+  document.getElementById("hcount").textContent="("+h.length+")";
+  gal.innerHTML=h.map((it,i)=>`<div class="gitem"><img src="${it.url}" loading="lazy" alt=""><div class="cap">${it.p.slice(0,60)}${it.p.length>60?"…":""} · ${it.ar}</div>
+    <div class="flex" style="padding:0 10px 10px;gap:6px">
+      <button class="btn ghost sm" onclick="openImg(${i})">open</button>
+      <button class="btn ghost sm" onclick="delImg(${i})">✕</button></div></div>`).join("")||'<p class="dim">No images yet.</p>';
+}
+function openImg(i){const it=loadHist()[i];window.open(it.url,"_blank")}
+function delImg(i){const h=loadHist();h.splice(i,1);saveHist(h);drawHist()}
+function urlFor(p,neg,ar,n,seed){
+  const [w,h]=ar.split("x");
+  const s=seed!==""?seed:Math.floor(Math.random()*1e6);
+  return {url:`https://image.pollinations.ai/prompt/${encodeURIComponent(p)
+    +(neg?"+avoid%20"+encodeURIComponent(neg):"")}?width=${w}&height=${h}&model=flux&nologo=true&seed=${s}&enhance=false&cf=${document.getElementById("cs").value}`,seed:s};
+}
+async function gen(){
+  const p=document.getElementById("p").value.trim();
+  if(!p){NC.toast("Enter a prompt first");return}
+  const ar=document.getElementById("ar").value, style=document.getElementById("style").value;
+  const n=Math.max(1,Math.min(4,+document.getElementById("n").value||1));
+  const seedv=document.getElementById("seed").value, np=document.getElementById("np").value.trim();
+  const stage=document.getElementById("stage");
+  stage.innerHTML=`<div class="spin">⚡</div><p class="dim">Rendering ${n} image${n>1?"s":""}… flux · ${ar}</p>`;
+  const prompts=style?`${p}, ${style}`:p;
+  const items=[];
+  for(let i=0;i<n;i++){
+    const {url,seed}=urlFor(prompts,np,ar,n,seedv,i===0?"":"");
+    const img=new Image();
+    const div=document.createElement("div");
+    div.style.cssText="border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px;background:#0a0f1d";
+    div.innerHTML=`<img alt="${p.slice(0,40)}"><div class="flex between" style="padding:8px 12px;font-size:.78rem;color:var(--mut)">
+      <span>seed ${seed}</span><span class="mono" style="font-size:.72rem">${ar}</span></div>`;
+    div.querySelector("img").src=url;
+    stage.innerHTML=""; stage.appendChild(div);
+    await new Promise(res=>{img.onload=res;img.onerror=res;});
+    items.push({url,seed,ar,p:prompts,ts:Date.now()});
+  }
+  saveHist(loadHist().concat(items).slice(-24));
+  drawHist();
+  NC.toast("✅ "+n+" image"+(n>1?"s":"")+" rendered");
+}
+drawHist();
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pricing — NEXCORE</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark">N</span> NEXCORE <small>AI PLATFORM</small></a>
+  <div class="nav-links">
+    <a href="index.html">Overview</a><a href="chat.html">Chat</a><a href="image.html">Image Studio</a>
+    <a href="api.html">API</a><a href="studio.html">Agent Studio</a><a href="pricing.html">Pricing</a>
+    <a href="docs.html">Docs</a><a href="console.html">Console</a>
+    <a href="#" onclick="document.getElementById('settings').classList.remove('hidden');return false">Settings</a>
+  </div>
+</div></nav>
+
+<div class="wrap pad">
+<h1 style="font-size:1.3rem;margin:0 0 4px">💠 Pricing</h1>
+<p class="dim" style="font-size:.85rem;margin-bottom:16px">Pay for what you compute. Commit, and save up to 30%.</p>
+
+<div class="grid cols-3">
+  <div class="card center"><span class="tag">Builder</span>
+    <h3 style="font-size:1.5rem">$0</h3><p>500 req/day · flash + mini · 20 images · community support</p>
+    <div class="center" style="margin-top:12px"><a class="btn ghost sm" href="console.html">Start free</a></div></div>
+  <div class="card center" style="border-color:var(--acc)"><span class="tag p">Most popular</span>
+    <h3 style="font-size:1.5rem">$20 <span style="font-size:.85rem;color:var(--dim)">/ mo + usage</span></h3>
+    <p>Everything · pay-as-you-go · 1k images/mo · budget caps · priority TTFT</p>
+    <div class="center" style="margin-top:12px"><a class="btn pri sm" href="console.html">Go Pro</a></div></div>
+  <div class="card center"><span class="tag g">Fleet / Enterprise</span>
+    <h3 style="font-size:1.5rem">Custom</h3>
+    <p>Dedicated capacity · VPC · 99.99% SLA · SSO/SAML · 24×7 TAM · BYO-KMS</p>
+    <div class="center" style="margin-top:12px"><a class="btn ghost sm" href="mailto:sales@ncore.ai">sales@ncore.ai</a></div></div>
+</div>
+
+<section class="blk"><div class="grid cols-2">
+<div class="card">
+  <h3>🧮 Usage estimator</h3>
+  <p class="dim" style="font-size:.83rem">Model your month before you commit.</p>
+  <label class="fld"><span>Daily chat requests</span><input type="number" id="req" value="50000" min="0" oninput="calc()"></label>
+  <div class="rowline">
+    <label class="fld"><span>Avg input tok/req</span><input type="number" id="in" value="2000" min="0" oninput="calc()"></label>
+    <label class="fld"><span>Avg output tok/req</span><input type="number" id="out" value="500" min="0" oninput="calc()"></label>
+  </div>
+  <label class="fld"><span>Images / month</span><input type="number" id="img" value="2000" min="0" oninput="calc()"></label>
+  <div class="flex wrap-gap">
+    <span class="pill" id="est-flash"></span><span class="pill" id="est-ultra"></span><span class="pill ok" id="est-commit"></span>
+  </div>
+</div>
+<div class="card">
+  <h3>💸 Rate card <span id="dbstatus" class="pill">db: connecting…</span></h3>
+  <table id="ratecard"><thead><tr><th>Item</th><th class="num">Unit price</th></tr></thead><tbody>
+    <tr><td>nexus-9-flash in / out</td><td class="num">$0.40 / $1.20 per M tok</td></tr>
+    <tr><td>nexus-9-ultra in / out</td><td class="num">$6.00 / $18.00 per M tok</td></tr>
+    <tr><td>nexus-mini in / out</td><td class="num">$0.05 / $0.15 per M tok</td></tr>
+    <tr><td>atlas-v2-flux image</td><td class="num">$0.03 each · 4K +$0.05</td></tr>
+    <tr><td>nexus-embed-2</td><td class="num">$0.02 per M tok</td></tr>
+    <tr><td>Commit (3 mo)</td><td class="num">10% off</td></tr>
+    <tr><td>Commit (12 mo)</td><td class="num">30% off</td></tr>
+  </tbody></table>
+</div>
+</div></section>
+<section class="blk"><div class="card">
+  <div class="flex between wrap-gap"><h3 style="margin:0">📡 Market intel · Dec 2026</h3><span class="pill">sourced: live research 2026-12-15</span></div>
+  <p class="dim" style="font-size:.83rem">How the market actually prices. NEXCORE counters with breadth, no markup and commit discounts.</p>
+  <table><thead><tr><th>Platform</th><th>Model</th><th>Discounts / Fees</th><th>Free tier</th></tr></thead><tbody>
+    <tr><td><b>Groq</b></td><td class="dim">per-token, LPU silicon</td><td>50% batch discount</td><td>yes</td></tr>
+    <tr><td><b>Cerebras</b></td><td class="dim">per-token, wafer-scale + dedicated</td><td>rates vary by listing</td><td>dev exploration tier</td></tr>
+    <tr><td><b>OpenRouter</b></td><td class="dim">pass-through, 80+ providers</td><td>5.5% credit fee (8% business)</td><td>free models</td></tr>
+    <tr><td><b>Runpod</b></td><td class="dim">GPU cloud, by the minute</td><td>—</td><td>—</td></tr>
+    <tr style="background:#0f1a30"><td><b>NEXCORE</b></td><td class="dim">all-in: chat, image, RAG, agents, voice</td><td>10–30% commit, no token markup</td><td>Builder: 500 req/day</td></tr>
+  </tbody></table>
+  <p class="dim" style="font-size:.78rem">Sample per-token, 1M tokens (Groq, Dec 2026): GPT-OSS-120B ≈ $0.15 in / $0.60 out · Llama 3.3 70B ≈ $0.59 in / $0.79 out.</p>
+</div></section>
+</div>
+
+<div id="settings" class="hidden" style="position:fixed;inset:0;z-index:100;background:#05070fd9;display:grid;place-items:center">
+  <div class="card" style="max-width:460px">
+    <div class="flex between"><h3 style="margin:0">⚙️ Settings</h3><a class="btn ghost sm" href="#" onclick="document.getElementById('settings').classList.add('hidden');return false">✕</a></div>
+    <label class="fld"><span>OpenAI-compatible base URL</span><input type="text" id="set_base" value="https://api.ncore.ai/v1"></label>
+    <label class="fld"><span>API key (stored locally only)</span><input type="password" id="set_key" placeholder="sk-…"></label>
+    <div class="flex"><button class="btn pri sm" onclick="localStorage.setItem('nc_base',document.getElementById('set_base').value.trim());NC.saveKey(document.getElementById('set_key').value.trim());document.getElementById('settings').classList.add('hidden')">Save</button>
+      <button class="btn ghost sm" onclick="NC.saveKey('');document.getElementById('set_key').value=''">Clear</button></div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+function v(id){return +document.getElementById(id).value||0}
+function money(n){return "$"+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function calc(){
+  const d=30, req=v("req"), tin=v("in"), tout=v("out"), imgs=v("img");
+  const tinM=req*tin*30/1e6, toutM=req*tout*30/1e6;
+  const flash=tinM*0.4+toutM*1.2+imgs*0.03;
+  const ultra=tinM*6+toutM*18+imgs*0.03;
+  const commit=ultra*0.7+20;
+  document.getElementById("est-flash").textContent="flash ≈ "+money(flash)+"/mo";
+  document.getElementById("est-ultra").textContent="ultra ≈ "+money(ultra)+"/mo";
+  const el=document.getElementById("est-commit");
+  el.textContent="12-mo commit ≈ "+money(commit)+"/mo (30% off + Pro)";
+}
+document.getElementById("set_base").value=localStorage.getItem("nc_base")||"https://api.ncore.ai/v1";
+document.getElementById("set_key").value=NC.key();
+calc();
+</script>
+<script src="js/backend.js"></script>
+<script>
+NCB.boot(["pricing","models"],{pricing:d=>{if(d&&d.rate_card){
+  document.querySelector("#ratecard tbody").innerHTML=d.rate_card.map(r=>
+    `<tr><td>${r.item}</td><td class="num">${r.unit}</td></tr>`).join("");
+  NC.toast("rate card loaded from GitHub db");}}});
+</script>
+</body>
+</html>

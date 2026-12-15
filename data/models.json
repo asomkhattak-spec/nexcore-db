@@ -1,0 +1,83 @@
+{
+ "updated": "2026-12-15",
+ "models": [
+  {
+   "id": "nexus-9-ultra",
+   "kind": "reasoning",
+   "ctx": "1M",
+   "speed": "slow",
+   "desc": "Frontier reasoning model. Deep multi-step chains-of-thought.",
+   "price_in": 6.0,
+   "price_out": 18.0,
+   "tps": 92
+  },
+  {
+   "id": "nexus-9-flash",
+   "kind": "chat",
+   "ctx": "256K",
+   "speed": "fast",
+   "desc": "Flagship chat. Best quality per dollar.",
+   "price_in": 0.4,
+   "price_out": 1.2,
+   "tps": 410
+  },
+  {
+   "id": "nexus-mini",
+   "kind": "chat",
+   "ctx": "128K",
+   "speed": "very fast",
+   "desc": "Tiny, cheap, 200+ tok/s.",
+   "price_in": 0.05,
+   "price_out": 0.15,
+   "tps": 1900
+  },
+  {
+   "id": "nexus-code-x",
+   "kind": "code",
+   "ctx": "256K",
+   "speed": "fast",
+   "desc": "Agentic coding. Terminal + diff aware.",
+   "price_in": 1.1,
+   "price_out": 3.3,
+   "tps": 280
+  },
+  {
+   "id": "nexus-vision",
+   "kind": "vision",
+   "ctx": "128K",
+   "speed": "fast",
+   "desc": "Multimodal. Images, PDFs, chart understanding."
+  },
+  {
+   "id": "nexus-embed-2",
+   "kind": "embeddings",
+   "ctx": "32K",
+   "speed": "very fast",
+   "desc": "4096-dim vectors, 100+ languages.",
+   "price_in": 0.02
+  },
+  {
+   "id": "nexus-rerank",
+   "kind": "rerank",
+   "ctx": "16K",
+   "speed": "very fast",
+   "desc": "Passage reranking for RAG."
+  },
+  {
+   "id": "atlas-v2-flux",
+   "kind": "image",
+   "ctx": "-",
+   "speed": "fast",
+   "desc": "Photoreal + art. 1024\u00b2\u20134K.",
+   "price_image": 0.03
+  },
+  {
+   "id": "atlas-v2-fast",
+   "kind": "image",
+   "ctx": "-",
+   "speed": "very fast",
+   "desc": "Image gen in ~1.5s.",
+   "price_image": 0.015
+  }
+ ]
+}
