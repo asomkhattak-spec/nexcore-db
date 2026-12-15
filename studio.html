@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent Studio — NEXCORE</title>
+<meta name="description" content="Compose tool-calling agents with memory, guardrails and live step tracing.">
+<meta property="og:title" content="Agent Studio — NEXCORE">
+<meta property="og:description" content="Compose tool-calling agents with memory, guardrails and live step tracing.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nexcore-mu.vercel.app/studio">
+<meta property="og:site_name" content="NEXCORE">
+<meta property="og:image" content="https://nexcore-mu.vercel.app/og.png">
+<link rel="canonical" href="https://nexcore-mu.vercel.app/studio">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%234da3ff%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2258%22 font-family=%22Arial%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%2305070f%22%3EN%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/styles.css">
 <style>
 .steps{display:flex;gap:8px;flex-wrap:wrap}
@@ -62,6 +72,11 @@
 <div>
   <div class="card">
     <h3 style="margin-top:0">Test task</h3>
+    <div class="flex wrap-gap" style="margin-bottom:10px;gap:8px">
+      <button class="btn ghost sm" onclick="preset('Triage: &quot;My invoices doubled this month, refund please&quot;')">Triage ticket</button>
+      <button class="btn ghost sm" onclick="preset('Summarize the pricing page and find the cheapest plan')">Pricing check</button>
+      <button class="btn ghost sm" onclick="preset('Draft a status update for a failed deploy')">Status update</button>
+    </div>
     <input type="text" id="task" value="Triage: 'My invoices doubled this month, refund please'" style="margin-bottom:10px">
     <div class="steps" id="steps"></div>
     <div style="margin:12px 0"><h4 style="font-size:.8rem;color:var(--dim)">Trace</h4><div class="trace" id="trace"><div class="dim">press Run</div></div></div>
@@ -87,6 +102,7 @@
 document.getElementById("set_base").value=localStorage.getItem("nc_base")||"https://api.ncore.ai/v1";
 document.getElementById("set_key").value=NC.key();
 function toolOn(id){return document.getElementById(id).checked}
+function preset(t){document.getElementById("task").value=t;runAgent();}
 function saveAgent(){
   const a={n:document.getElementById("an").value,m:document.getElementById("am").value,
     p:document.getElementById("as").value,t:[toolOn("tb1")&&"web_search",toolOn("tb2")&&"kb_search",

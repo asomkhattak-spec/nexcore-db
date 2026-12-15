@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chat Playground — NEXCORE</title>
+<meta name="description" content="Streaming chat playground with model picker, tool toggles and thinking budgets. Works demo-mode, or live with any OpenAI-compatible key.">
+<meta property="og:title" content="Chat Playground — NEXCORE">
+<meta property="og:description" content="Streaming chat playground with model picker, tool toggles and thinking budgets. Works demo-mode, or live with any OpenAI-compatible key.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nexcore-mu.vercel.app/chat">
+<meta property="og:site_name" content="NEXCORE">
+<meta property="og:image" content="https://nexcore-mu.vercel.app/og.png">
+<link rel="canonical" href="https://nexcore-mu.vercel.app/chat">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%234da3ff%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2258%22 font-family=%22Arial%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%2305070f%22%3EN%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/styles.css">
 <style>
 .chatbox{height:min(66vh,600px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
@@ -54,9 +64,18 @@
       <p class="dim" id="sessinfo" style="font-size:.8rem">0 messages</p>
     </div>
   </div>
-  <div class="flex" style="margin-top:14px;gap:10px">
-    <textarea id="prompt" rows="2" placeholder="Ask anything…  (Shift+Enter for newline, Enter to send)"></textarea>
+  <div class="flex wrap-gap" style="margin-top:14px;gap:8px">
+    <span class="dim" style="font-size:.78rem;align-self:center">quick demos:</span>
+    <button class="btn ghost sm" onclick="preset('Explain KV-cache in 2 lines with a tiny example')">🧠 KV-cache</button>
+    <button class="btn ghost sm" onclick="preset('What are the current pricing tiers?')">💸 Pricing</button>
+    <button class="btn ghost sm" onclick="preset('Write a TypeScript debounce with generics')">📦 Code</button>
+    <button class="btn ghost sm" onclick="preset('Give me a great image prompt for a neon city at night')">🖼️ Image</button>
+    <button class="btn ghost sm" onclick="NC.palette()">⌘K palette</button>
+  </div>
+  <div class="flex" style="margin-top:10px;gap:10px">
+    <textarea id="prompt" rows="2" placeholder="Ask anything…  (Enter to send, Ctrl/Cmd+K to jump)"></textarea>
     <button class="btn pri" id="send" style="align-self:flex-end" onclick="send()">Send ▸</button>
+    <button class="btn danger sm hidden" id="stop" onclick="stopStream()">■ Stop</button>
   </div>
 </div>
 
@@ -64,10 +83,11 @@
   <div class="card" style="max-width:460px">
     <div class="flex between"><h3 style="margin:0">⚙️ Settings</h3><a class="btn ghost sm" href="#" onclick="document.getElementById('settings').classList.add('hidden');return false">✕</a></div>
     <label class="fld"><span>OpenAI-compatible base URL</span><input type="text" id="set_base" value="https://api.ncore.ai/v1"></label>
-    <label class="fld"><span>API key (stored locally only)</span><input type="password" id="set_key" placeholder="sk-…"></label>
+    <label class="fld"><span>API key (stored locally only — never sent anywhere except your base URL)</span><input type="password" id="set_key" placeholder="sk-…"></label>
+    <label class="flex" style="gap:8px;font-size:.84rem;color:var(--mut);margin:4px 0 12px"><input type="checkbox" id="set_remember" style="width:auto"> remember key across sessions (default: this tab only)</label>
     <label class="fld"><span>Default model</span><select id="set_model"><option>nexus-9-flash</option><option>nexus-9-ultra</option><option>nexus-mini</option><option>nexus-code-x</option><option>nexus-vision</option></select></label>
     <div class="flex"><button class="btn pri sm" onclick="localStorage.setItem('nc_base',document.getElementById('set_base').value.trim());
-      NC.saveKey(document.getElementById('set_key').value.trim());
+      NC.saveKey(document.getElementById('set_key').value.trim(),document.getElementById('set_remember').checked);
       localStorage.setItem('nc_model',document.getElementById('set_model').value);
       refreshMode(); document.getElementById('settings').classList.add('hidden')">Save</button>
       <button class="btn ghost sm" onclick="NC.saveKey('');document.getElementById('set_key').value='';refreshMode()">Clear key</button></div>
@@ -89,26 +109,34 @@ function setModel(){ localStorage.setItem("nc_model",sel.value); refreshMode(); 
 function clearChat(){history=[];box.innerHTML="";sessInfo();}
 function sessInfo(){document.getElementById("sessinfo").textContent=history.length+" messages";}
 function addEl(cls,html){const d=document.createElement("div");d.className="msg "+cls;d.innerHTML=html;box.appendChild(d);box.scrollTop=box.scrollHeight;return d;}
-function render(body){
-  let h=body.replace(/```(\w*)\n?([\s\S]*?)```/g,(m,l,c)=>`<code class="code mono">${c.replace(/</g,"&lt;")}</code>`);
-  h=h.replace(/`([^`\n]+)`/g,'<code class="mono">$1</code>').replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
-  return h;
+function render(s){return NC.mdLite(s);}  /* XSS-safe: escapes first, then formats */
+let stopToken=null, aborter=null;
+function preset(t){document.getElementById("prompt").value=t;send();}
+function stopStream(){
+  if(stopToken)stopToken.stopped=true;
+  aborter?.abort();
+  document.getElementById("stop").classList.add("hidden");
+  document.getElementById("send").disabled=false;
 }
 async function send(){
   const p=document.getElementById("prompt").value.trim(); if(!p||document.getElementById("send").disabled)return;
   document.getElementById("prompt").value="";
   const model=sel.value, sys=document.getElementById("sys").value.trim();
+  const t0=Date.now();
   history.push({role:"user",content:p}); addEl("user",render(p));
   const tools=[document.getElementById("t_web").checked&&"web_search",
                document.getElementById("t_code").checked&&"code_interpreter",
                document.getElementById("t_vision").checked&&"vision_input"].filter(Boolean);
-  const aiEl=addEl("ai","<div class='m'>⏳ "+model+(tools.length?" · "+tools.join(" · "):"")+"</div><span class='body'></span>");
-  const bodyEl=aiEl.querySelector(".body");
+  const aiEl=addEl("ai","<div class='m'>⏳ "+model+(tools.length?" · "+tools.join(" · "):"")+"</div><span class='body' aria-live='polite'></span><div class='foot dim' style='font-size:.72rem;margin-top:6px'></div>");
+  const bodyEl=aiEl.querySelector(".body"), foot=aiEl.querySelector(".foot");
+  stopToken={stopped:false}; aborter=new AbortController();
   document.getElementById("send").disabled=true;
+  document.getElementById("stop").classList.remove("hidden");
   if(NC.key()){
     try{
       const base=(localStorage.getItem("nc_base")||"https://api.ncore.ai/v1").replace(/\/$/,"");
       const r=await fetch(base+"/chat/completions",{method:"POST",
+        signal:aborter.signal,
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+NC.key()},
         body:JSON.stringify({model,messages:[{role:"system",content:sys||"You are NEXCORE, a super-heavyweight AI."}].concat(history.slice(0,-1).concat({role:"user",content:p})),
           temperature:+document.getElementById("temp").value, max_tokens:+document.getElementById("maxtok").value,
@@ -118,17 +146,26 @@ async function send(){
       const text=(data.choices?.[0]?.message?.content)||"(empty response)";
       history.push({role:"assistant",content:text});
       aiEl.querySelector(".m").textContent="🤖 "+model;
-      NC.stream(bodyEl,text,()=>{bodyEl.innerHTML=render(text);});
+      NC.stream(bodyEl,text,()=>{bodyEl.innerHTML=render(text);NC.copyCode();},stopToken);
+      foot.textContent="≈"+Math.ceil(text.length/4)+" tokens · "+(data.usage?JSON.stringify({in:data.usage.prompt_tokens,out:data.usage.completion_tokens}):"usage n/a")+" · "+Math.round(Date.now()-t0)+" ms";
     }catch(e){
-      aiEl.querySelector(".m").textContent="⚠️ live call failed";
-      bodyEl.textContent="Error: "+e.message+"\n\nFalling back to the built-in demo engine.";
-      NC.stream(bodyEl,NC.demoReply(p));
+      if(e.name==="AbortError"){foot.textContent="(stopped by user)";}
+      else{
+        aiEl.querySelector(".m").textContent="⚠️ live call failed";
+        bodyEl.textContent="Error: "+NC.esc(e.message)+"\n\nFalling back to the built-in demo engine.";
+        NC.stream(bodyEl,NC.demoReply(p),null,stopToken);
+        foot.textContent="demo · "+Math.round(Date.now()-t0)+" ms";
+      }
     }
   }else{
     aiEl.querySelector(".m").textContent="🤖 "+model+" (demo)";
-    NC.stream(bodyEl,NC.demoReply(p));
+    const d=NC.demoReply(p);
+    NC.stream(bodyEl,d,null,stopToken);
+    foot.textContent="≈"+Math.ceil(d.length/4)+" tokens · demo engine · "+Math.round(Date.now()-t0)+" ms";
   }
-  document.getElementById("send").disabled=false; sessInfo();
+  document.getElementById("send").disabled=false;
+  document.getElementById("stop").classList.add("hidden");
+  sessInfo();
 }
 document.getElementById("prompt").addEventListener("keydown",e=>{
   if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});

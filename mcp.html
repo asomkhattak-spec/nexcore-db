@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MCP Hub — NEXCORE</title>
+<meta name="description" content="Connect any MCP server: list tools, inspect schemas, call them live. GitHub, Notion, Slack, maps, search…">
+<meta property="og:title" content="MCP Hub — NEXCORE">
+<meta property="og:description" content="Connect any MCP server: list tools, inspect schemas, call them live. GitHub, Notion, Slack, maps, search…">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nexcore-mu.vercel.app/mcp">
+<meta property="og:site_name" content="NEXCORE">
+<meta property="og:image" content="https://nexcore-mu.vercel.app/og.png">
+<link rel="canonical" href="https://nexcore-mu.vercel.app/mcp">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%234da3ff%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2258%22 font-family=%22Arial%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%2305070f%22%3EN%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/styles.css">
 <style>
 .tool{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel);margin-bottom:10px}
@@ -143,8 +153,8 @@ async function connect(){
     curServer=document.getElementById("url").value;
     document.getElementById("toolcount").textContent="("+toolsCache.length+" tools)";
     document.getElementById("tools").innerHTML=toolsCache.map((t,i)=>`
-      <div class="tool"><h4>🔧 ${t.name}</h4><p>${(t.description||"").slice(0,180)}</p>
-      <div class="json" style="margin-top:8px;max-height:120px">${JSON.stringify(t.inputSchema?.properties||t.inputSchema||{},null,1)}</div>
+      <div class="tool"><h4>🔧 ${NC.esc(t.name)}</h4><p>${NC.esc((t.description||"").slice(0,180))}</p>
+      <div class="json" style="margin-top:8px;max-height:120px">${NC.esc(JSON.stringify(t.inputSchema?.properties||t.inputSchema||{},null,1))}</div>
       <div class="flex" style="margin-top:8px;gap:8px">
         <input type="text" id="arg${i}" placeholder='{"arg": "value"}' style="font-family:monospace;font-size:.78rem">
         <button class="btn pri sm" onclick='callTool(${i})'>Call ▸</button></div></div>`).join("")

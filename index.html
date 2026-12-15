@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEXCORE — The Super-Heavyweight AI Platform</title>
+<meta name="description" content="One key, one dashboard, one bill: chat, reasoning, vision, code, images at 4K, voice, embeddings, RAG, agents and MCP.">
+<meta property="og:title" content="NEXCORE — Super-Heavyweight AI Platform">
+<meta property="og:description" content="One key, one dashboard, one bill: chat, reasoning, vision, code, images at 4K, voice, embeddings, RAG, agents and MCP.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nexcore-mu.vercel.app/">
+<meta property="og:site_name" content="NEXCORE">
+<meta property="og:image" content="https://nexcore-mu.vercel.app/og.png">
+<link rel="canonical" href="https://nexcore-mu.vercel.app/">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%234da3ff%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2258%22 font-family=%22Arial%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%2305070f%22%3EN%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -145,13 +155,14 @@
       <input type="text" id="set_base" value="https://api.ncore.ai/v1"></label>
     <label class="fld"><span>API key (stored locally only)</span>
       <input type="password" id="set_key" placeholder="sk-…"></label>
+    <label class="flex" style="gap:8px;font-size:.84rem;color:var(--mut);margin:4px 0 12px"><input type="checkbox" id="set_remember" style="width:auto"> remember key across sessions (default: this tab only)</label>
     <label class="fld"><span>Default model</span>
       <select id="set_model">
         <option>nexus-9-flash</option><option>nexus-9-ultra</option><option>nexus-mini</option>
         <option>nexus-code-x</option><option>nexus-vision</option>
       </select></label>
     <div class="flex"><button class="btn pri sm" onclick="localStorage.setItem('nc_base',document.getElementById('set_base').value.trim());
-      NC.saveKey(document.getElementById('set_key').value.trim());
+      NC.saveKey(document.getElementById('set_key').value.trim(),document.getElementById('set_remember').checked);
       localStorage.setItem('nc_model',document.getElementById('set_model').value);
       document.getElementById('settings').classList.add('hidden');">Save</button>
       <button class="btn ghost sm" onclick="NC.saveKey('');document.getElementById('set_key').value='';document.getElementById('set_base').value='https://api.ncore.ai/v1'">Clear key</button></div>

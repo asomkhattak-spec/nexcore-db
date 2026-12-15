@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow:
+Sitemap: https://nexcore-mu.vercel.app/sitemap.xml

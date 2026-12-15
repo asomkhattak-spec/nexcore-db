@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pricing — NEXCORE</title>
+<meta name="description" content="Transparent rate card, usage estimator and commit discounts. Compare against the live market snapshot.">
+<meta property="og:title" content="Pricing — NEXCORE">
+<meta property="og:description" content="Transparent rate card, usage estimator and commit discounts. Compare against the live market snapshot.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nexcore-mu.vercel.app/pricing">
+<meta property="og:site_name" content="NEXCORE">
+<meta property="og:image" content="https://nexcore-mu.vercel.app/og.png">
+<link rel="canonical" href="https://nexcore-mu.vercel.app/pricing">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%234da3ff%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2258%22 font-family=%22Arial%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%2305070f%22%3EN%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -39,15 +49,20 @@
 <div class="card">
   <h3>🧮 Usage estimator</h3>
   <p class="dim" style="font-size:.83rem">Model your month before you commit.</p>
-  <label class="fld"><span>Daily chat requests</span><input type="number" id="req" value="50000" min="0" oninput="calc()"></label>
+  <div class="rowline" style="margin:12px 0">
+    <label class="fld"><span>Daily chat requests</span><input type="number" id="req" value="50000" min="0" oninput="calc()"></label>
+    <label class="fld"><span>Images / month</span><input type="number" id="img" value="2000" min="0" oninput="calc()"></label>
+  </div>
   <div class="rowline">
     <label class="fld"><span>Avg input tok/req</span><input type="number" id="in" value="2000" min="0" oninput="calc()"></label>
     <label class="fld"><span>Avg output tok/req</span><input type="number" id="out" value="500" min="0" oninput="calc()"></label>
   </div>
-  <label class="fld"><span>Images / month</span><input type="number" id="img" value="2000" min="0" oninput="calc()"></label>
+  <canvas id="estchart" width="560" height="150" style="width:100%;margin:8px 0"></canvas>
   <div class="flex wrap-gap">
     <span class="pill" id="est-flash"></span><span class="pill" id="est-ultra"></span><span class="pill ok" id="est-commit"></span>
+    <button class="btn ghost sm" onclick="copyBudget()">⧉ Copy JSON budget</button>
   </div>
+  <pre id="budget" style="margin-top:10px;max-height:160px;overflow:auto"></pre>
 </div>
 <div class="card">
   <h3>💸 Rate card <span id="dbstatus" class="pill">db: connecting…</span></h3>
@@ -98,8 +113,28 @@ function calc(){
   const commit=ultra*0.7+20;
   document.getElementById("est-flash").textContent="flash ≈ "+money(flash)+"/mo";
   document.getElementById("est-ultra").textContent="ultra ≈ "+money(ultra)+"/mo";
-  const el=document.getElementById("est-commit");
-  el.textContent="12-mo commit ≈ "+money(commit)+"/mo (30% off + Pro)";
+  document.getElementById("est-commit").textContent="12-mo commit ≈ "+money(commit)+"/mo (30% off + Pro)";
+  document.getElementById("budget").textContent=JSON.stringify({
+    daily_requests:req, avg_input_tokens:tin, avg_output_tokens:tout, images_per_month:imgs,
+    monthly:{flash,ultra,ultra_commit_12mo:commit}, currency:"USD"
+  },null,1);
+  drawEstChart(flash,ultra,commit);
+}
+function drawEstChart(f,u,c){
+  const cv=document.getElementById("estchart"),x=cv.getContext("2d"),W=cv.width,H=cv.height;
+  x.clearRect(0,0,W,H);
+  const max=Math.max(f,u,c)*1.2||1;
+  const rows=[["flash",f,"#4da3ff"],["ultra",u,"#9b6bff"],["commit12m",c,"#2fd47f"]];
+  rows.forEach((r,i)=>{
+    const y=22+i*42,bw=(r[2]==="#4da3ff"?f:r[2]==="#9b6bff"?u:c)/max*(W-150);
+    x.fillStyle="#5b6a8f";x.font="11px monospace";x.fillText(r[0],4,y+13);
+    x.fillStyle=r[2];x.beginPath();x.roundRect?x.roundRect(80,y,bw,20,4):x.fillRect(80,y,bw,20);x.fill();
+    x.fillStyle="#e8eefc";x.fillText(money(r[1]),86+bw+8,y+13);
+  });
+}
+function copyBudget(){
+  navigator.clipboard?.writeText(document.getElementById("budget").textContent)
+    .then(()=>NC.toast("budget JSON copied"));
 }
 document.getElementById("set_base").value=localStorage.getItem("nc_base")||"https://api.ncore.ai/v1";
 document.getElementById("set_key").value=NC.key();
