@@ -21,7 +21,7 @@
   <a class="logo" href="index.html"><span class="mark">N</span> NEXCORE <small>AI PLATFORM</small></a>
   <div class="nav-links">
     <a href="index.html">Overview</a><a href="chat.html">Chat</a><a href="image.html">Image Studio</a>
-    <a href="api.html">API</a><a href="studio.html">Agent Studio</a><a href="pricing.html">Pricing</a>
+    <a href="api.html">API</a><a href="studio.html">Agent Studio</a><a href="sandbox.html">Sandbox</a><a href="mcp.html">MCP</a><a href="pricing.html">Pricing</a>
     <a href="docs.html">Docs</a><a href="console.html">Console</a>
     <a href="#" onclick="document.getElementById('settings').classList.remove('hidden');return false">Settings</a>
   </div>
@@ -47,9 +47,10 @@
   <div class="flex wrap-gap" style="margin:8px 0">
     <label class="flex" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="tb1" checked style="width:auto"> web_search</label>
     <label class="flex" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="tb2" checked style="width:auto"> kb_search</label>
-    <label class="flex" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="tb3" style="width:auto"> code_exec</label>
-    <label class="flex" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="tb4" style="width:auto"> image_gen</label>
+    <label class="flex" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="tb3" style="width:auto"> code_exec → <a href="sandbox.html">sandbox</a></label>
+    <label class="flex" style="gap:6px;font-size:.85rem;color:var(--mut)"><input type="checkbox" id="tb4" style="width:auto"> mcp → <a href="mcp.html">MCP Hub</a></label>
   </div>
+  <p class="dim" style="font-size:.75rem">code_exec runs in the free Code Sandbox (in-browser Python $0 · E2B server key). mcp calls any tool via the MCP Hub.</p>
   <h4 style="font-size:.8rem;color:var(--dim)">Guardrails</h4>
   <div class="flex wrap-gap" style="margin:8px 0">
     <span class="pill">PII redact</span><span class="pill">injection filter</span><span class="pill">budget $2.00/run</span>
@@ -89,7 +90,7 @@ function toolOn(id){return document.getElementById(id).checked}
 function saveAgent(){
   const a={n:document.getElementById("an").value,m:document.getElementById("am").value,
     p:document.getElementById("as").value,t:[toolOn("tb1")&&"web_search",toolOn("tb2")&&"kb_search",
-    toolOn("tb3")&&"code_exec",toolOn("tb4")&&"image_gen"].filter(Boolean)};
+    toolOn("tb3")&&"code_exec",toolOn("tb4")&&"mcp"].filter(Boolean)};
   const all=JSON.parse(localStorage.getItem("nc_agents")||"[]");
   all.push(a); localStorage.setItem("nc_agents",JSON.stringify(all));
   NC.toast("Agent '"+a.n+"' saved to console");

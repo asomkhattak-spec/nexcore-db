@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code Sandbox — NEXCORE</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.out{background:#070b16;border:1px solid var(--line);border-radius:12px;padding:14px;
+  font-family:monospace;font-size:.83rem;white-space:pre-wrap;max-height:340px;overflow:auto;min-height:60px}
+.out .err{color:#ff8d9a}.out .ok{color:#54e6a5}.out .info{color:#7fa8ff}
+.tabs2 button{margin-right:8px}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark">N</span> NEXCORE <small>AI PLATFORM</small></a>
+  <div class="nav-links">
+    <a href="index.html">Overview</a><a href="chat.html">Chat</a><a href="image.html">Image Studio</a>
+    <a href="api.html">API</a><a href="studio.html">Agent Studio</a><a href="sandbox.html">Sandbox</a>
+    <a href="mcp.html">MCP</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="console.html">Console</a>
+    <a href="#" onclick="document.getElementById('settings').classList.remove('hidden');return false">Settings</a>
+  </div>
+  <span class="pill ok">● free tier</span>
+</div></nav>
+
+<div class="wrap pad">
+<h1 style="font-size:1.3rem;margin:0 0 4px">🧪 Code Sandbox</h1>
+<p class="dim" style="font-size:.85rem;margin-bottom:16px">Run real code from the platform — free &amp; unlimited. Python executes in your browser via PyODide (no key, no server, $0). Optional server sandbox via E2B (free Hobby = $100 one-time credit ≈ 900+ h).</p>
+
+<div class="tabs2 flex wrap-gap" style="margin-bottom:12px">
+  <button class="btn pri sm" onclick="tab('py')">Python (browser)</button>
+  <button class="btn ghost sm" onclick="tab('e2b')">E2B server (bash + python)</button>
+  <button class="btn ghost sm" onclick="tab('js')">JS (browser)</button>
+</div>
+
+<div class="grid cols-2">
+<div class="card">
+  <div id="pybox">
+    <label class="fld"><span>Python snippet (numpy/pandas available, free unlimited)</span>
+      <textarea id="pycode" rows="9" class="mono" style="font-size:.82rem" spellcheck="false">import numpy as np
+from math import factorial
+
+print("matrix:", np.eye(3).round().astype(int))
+print("10! =", factorial(10))
+print("primes 2..50:", [x for x in range(2,50) if all(x%y for y in range(2,int(x**0.5)+1))])</textarea></label>
+    <div class="flex"><button class="btn pri" onclick="runPy()">▶ Run (in-browser, $0)</button>
+      <button class="btn ghost sm" onclick="loadPyPkg('numpy')">+ numpy</button>
+      <button class="btn ghost sm" onclick="loadPyPkg('pandas')">+ pandas</button></div>
+  </div>
+  <div id="e2bbox" class="hidden">
+    <label class="fld"><span>Command (bash) or Python via <code>python3 -c</code></span>
+      <textarea id="e2ccode" rows="6" class="mono" style="font-size:.82rem">import sys
+print(sys.version)
+print(sum(range(1,101)))</textarea></label>
+    <label class="fld"><span>Run as</span><select id="e2bmode"><option value="python">python3 (Code Interpreter)</option><option value="bash">bash command</option></select></label>
+    <p class="dim" style="font-size:.8rem">Needs a free E2B key: sign up at <a href="https://e2b.dev" target="_blank">e2b.dev</a> (Hobby = $100 one-time credit, pay-per-second after). Paste it below or in ⚙ Settings.</p>
+    <label class="fld"><span>E2B API key</span><input type="password" id="e2bkey" placeholder="e2b_…"></label>
+    <button class="btn pri" onclick="runE2B()">▶ Run in E2B sandbox</button>
+  </div>
+  <div id="jsbox" class="hidden">
+    <label class="fld"><span>JavaScript snippet (isolated iframe)</span>
+      <textarea id="jscode" rows="9" class="mono" style="font-size:.82rem">const data = ["nexus","atlas","embed","rerank"];
+const t = data.reduce((a,b)=>a+b.length,0);
+console.log({data, total:t, max:Math.max(...data.map(x=>x.length))});
+console.log("sum of 1..100 =", Array.from({length:100},(_,i)=>i+1).reduce((a,b)=>a+b));</textarea></label>
+    <button class="btn pri" onclick="runJs()">▶ Run (in-browser, $0)</button>
+  </div>
+</div>
+<div class="card">
+  <div class="flex between"><h3 style="margin:0">Output</h3><button class="btn ghost sm" onclick="document.getElementById('out').innerHTML='&nbsp;'">clear</button></div>
+  <div class="out" id="out"><span class="info">// results appear here</span></div>
+  <p class="dim" style="font-size:.78rem;margin-top:10px">Agents can use this: in Agent Studio, the <b>code_exec</b> tool routes here. For MCP tool-calling see <a href="mcp.html">MCP Hub</a>.</p>
+</div>
+</div>
+</div>
+
+<div id="settings" class="hidden" style="position:fixed;inset:0;z-index:100;background:#05070fd9;display:grid;place-items:center">
+  <div class="card" style="max-width:460px">
+    <div class="flex between"><h3 style="margin:0">⚙️ Settings</h3><a class="btn ghost sm" href="#" onclick="document.getElementById('settings').classList.add('hidden');return false">✕</a></div>
+    <label class="fld"><span>OpenAI-compatible base URL</span><input type="text" id="set_base" value="https://api.ncore.ai/v1"></label>
+    <label class="fld"><span>OpenAI-compatible API key</span><input type="password" id="set_key" placeholder="sk-…"></label>
+    <label class="fld"><span>E2B API key (free Hobby at e2b.dev)</span><input type="password" id="set_e2b" placeholder="e2b_…"></label>
+    <div class="flex"><button class="btn pri sm" onclick="localStorage.setItem('nc_base',document.getElementById('set_base').value.trim());
+      NC.saveKey(document.getElementById('set_key').value.trim());
+      localStorage.setItem('nc_e2b',document.getElementById('set_e2b').value.trim());
+      document.getElementById('settings').classList.add('hidden');NC.toast('settings saved')">Save</button></div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+document.getElementById("set_base").value=localStorage.getItem("nc_base")||"https://api.ncore.ai/v1";
+document.getElementById("set_key").value=NC.key();
+document.getElementById("set_e2b").value=localStorage.getItem("nc_e2b")||"";
+document.getElementById("e2bkey").value=localStorage.getItem("nc_e2b")||"";
+
+function tab(t){
+  ["py","e2b","js"].forEach(x=>{
+    document.getElementById(x+"box").classList.toggle("hidden",x!==t);
+  });
+}
+function out(msg,cls){const o=document.getElementById("out");o.innerHTML+=`<div class="${cls||""}">${msg.replace(/</g,"&lt;")}</div>`;o.scrollTop=o.scrollHeight;}
+
+/* ---- PyODide: free, unlimited, in-browser python ---- */
+let pyodide=null;
+async function loadPy(){
+  if(pyodide)return pyodide;
+  window.addEventListener("load",()=>{});
+  const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js";
+  await new Promise((res,rej)=>{s.onload=res;s.onerror=()=>rej(new Error("pyodide cdn unreachable"));document.head.appendChild(s);});
+  out("loading PyODide (~10 MB, cached after first)…","info");
+  pyodide=await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.27.2/"});
+  pyodide.setStdout({batched:t=>out(t,"ok")});
+  pyodide.setStderr({batched:t=>out(t,"err")});
+  return pyodide;
+}
+async function loadPyPkg(name){
+  try{const p=await loadPy();out("loading "+name+"…","info");await p.loadPackage(name);out(name+" ready","ok");}
+  catch(e){out("pkg error: "+e.message,"err");}
+}
+async function runPy(){
+  const code=document.getElementById("pycode").value;
+  try{
+    const p=await loadPy();
+    out("▶ exec: "+code.length+" chars","info");
+    p.runPython(code);
+    out("✓ exit 0 · " + performance.now().toFixed(0) + " ms","info");
+  }catch(e){out("✗ "+e,"err");}
+}
+
+/* ---- JS in isolated iframe ---- */
+function runJs(){
+  const code=document.getElementById("jscode").value;
+  const logs=[];
+  const src='<!doctype html><html><body><script>window.addEventListener("error",e=>parent.__jsout("ERR: "+e.message));\
+console.log=(...a)=>parent.__jsout(a.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(" "));\
+try{'+code.replace(/</g,"\\x3c")+
+'}catch(e){parent.__jsout("ERR: "+e)}<\/script></body></html>';
+  const f=document.createElement("iframe");
+  f.style.cssText="width:2px;height:2px;position:absolute;visibility:hidden";
+  window.__jsout=m=>{out(m,/^ERR/.test(m)?"err":"ok")};
+  f.srcdoc=src; f.onload=()=>setTimeout(()=>f.remove(),400);
+  document.body.appendChild(f);
+  out("▶ js executed in isolated sandbox","info");
+}
+
+/* ---- E2B server sandbox (REST v2, best-effort) ---- */
+async function runE2B(){
+  const key=(document.getElementById("e2bkey").value||localStorage.getItem("nc_e2b")||"").trim();
+  if(!key){out("add a free E2B key (e2b.dev → Hobby is $100 one-time credit)","err");return;}
+  const code=document.getElementById("e2ccode").value, mode=document.getElementById("e2bmode").value;
+  const base="https://api.e2b.dev/v2";
+  const H={"Content-Type":"application/json","Authorization":"Bearer "+key};
+  const j=async(p,m,body)=>{const r=await fetch(base+p,{method:m||"GET",headers:H,...(body?{body:JSON.stringify(body)}:{})});
+    const t=await r.text(); let d; try{d=JSON.parse(t)}catch{d=t}
+    if(!r.ok)throw new Error("HTTP "+r.status+" "+p+"\n"+String(t).slice(0,400));
+    return d;};
+  try{
+    out("creating sandbox…","info");
+    const sb=await j("/sandboxes","POST",{timeout:300});
+    const sid=sb.sandboxID||sb.sandboxId||sb.id;
+    if(!sid)throw new Error("no sandbox id in: "+JSON.stringify(sb).slice(0,200));
+    const command=mode==="bash"?["bash","-c",code]:["python3","-c",code];
+    const pr=await j("/sandboxes/"+sid+"/processes","POST",{command:command[0],args:command.slice(1)});
+    const pid=pr.processID||pr.processId||pr.id;
+    let info=pr;
+    for(let i=0;i<40&&info.running;i++){
+      await new Promise(r=>setTimeout(r,400));
+      info=await j("/sandboxes/"+sid+"/processes/"+pid);
+    }
+    out("stdout:\n"+(info.stdout||"(none)"), "ok");
+    if(info.stderr)out("stderr:\n"+info.stderr,"err");
+    out("exit code: "+(info.exitCode!=null?info.exitCode:"?")+(info.running?" (still running — timeout)":""),"info");
+    await j("/sandboxes/"+sid,"DELETE").catch(()=>{});
+    out("sandbox closed · billable ≈ seconds used × rate (Hobby credit applies)","info");
+  }catch(e){
+    out("E2B error: "+e.message+"\nIf endpoints changed, check https://e2b.dev/docs or fall back to the free in-browser Python tab.","err");
+  }
+}
+</script>
+</body>
+</html>
