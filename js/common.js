@@ -112,6 +112,80 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
 });
 
+/* ---------- motion: scroll reveal, KPI count-up, header shadow, shared footer ---------- */
+(function(){
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* header shadow on scroll */
+  addEventListener("scroll",()=>{
+    const n=document.querySelector(".nav");
+    if(n)n.classList.toggle("scrolled",scrollY>8);
+  },{passive:true});
+
+  /* auto-mark reveal targets */
+  function mark(){
+    const sel=".card,.stat,.kpi,.ep,.tool,.gitem,.sec-h,section.blk";
+    document.querySelectorAll(sel).forEach(el=>{
+      if(!el.closest("[data-reveal]")&&!el.hasAttribute("data-reveal")&&!el.querySelector("[data-reveal]"))
+        el.setAttribute("data-reveal","");
+    });
+    /* stagger within the same grid parent */
+    document.querySelectorAll(".grid,[class*=cols-]").forEach(g=>{
+      const kids=[...g.children].filter(c=>c.hasAttribute("data-reveal"));
+      kids.forEach((c,i)=>{c.style.transitionDelay=(i%8)*55+"ms";});
+    });
+  }
+
+  /* KPI count-up */
+  function countUp(){
+    document.querySelectorAll(".kpi b, .stat b").forEach(el=>{
+      const m=el.textContent.match(/^(<)?([\d.]+)([BKMk%]|ms)?$/);
+      if(!m||reduced)return;
+      const pre=m[1]||"",suf=m[3]||"",target=parseFloat(m[2]),t0=performance.now(),dur=1100;
+      (function tick(now){
+        const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);
+        el.textContent=pre+(target%1?(target*e).toFixed(1):Math.round(target*e))+suf;
+        if(p<1)requestAnimationFrame(tick);
+      })(t0);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded",()=>{
+    /* shared animated footer */
+    if(!document.querySelector(".ft")){
+      const f=document.createElement("footer");
+      f.className="ft"; f.setAttribute("data-reveal","");
+      f.innerHTML=`<div class="wrap">
+        <div class="ft-row">
+          <span class="logo"><span class="mark">N</span> NEXCORE <small>AI PLATFORM</small></span>
+          <nav class="ft-links">
+            <a href="index.html">Overview</a><a href="chat.html">Chat</a><a href="image.html">Image</a>
+            <a href="api.html">API</a><a href="studio.html">Agents</a><a href="sandbox.html">Sandbox</a>
+            <a href="mcp.html">MCP</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a>
+            <a href="console.html">Console</a>
+          </nav>
+        </div>
+        <div class="ft-row ft-bottom">
+          <span>© 2026 NEXCORE · One API for everything.</span>
+          <span class="ft-status"><span class="dot"></span> all systems operational</span>
+        </div>
+      </div>`;
+      const sb=document.getElementById("settings")||null;
+      sb?f.before(sb):document.body.appendChild(f);
+    }
+    mark();
+    if(reduced){
+      document.querySelectorAll("[data-reveal]").forEach(el=>el.classList.add("in"));
+      return;
+    }
+    const io=new IntersectionObserver(es=>{
+      es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});
+    },{threshold:.12,rootMargin:"0px 0px -40px 0px"});
+    document.querySelectorAll("[data-reveal]").forEach(el=>io.observe(el));
+    countUp();
+  });
+})();
+
 /* copy buttons on all code blocks */
 NC.copyCode=()=>{
   document.querySelectorAll("pre, code.code[data-lang]").forEach(p=>{
