@@ -144,6 +144,8 @@ footer a{color:var(--mut)}
 .tscroll table{min-width:560px}
 @media(max-width:640px){
   .hero{padding:56px 0 36px}
+  /* hero CTAs: clean stacked full-width column, evenly aligned */
+  .hero .flex{flex-direction:column;align-items:stretch;gap:10px}
   .hero .flex .btn{width:100%;justify-content:center}
   .kpis{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:36px;border-top:1px solid var(--line)}
   .kpi{border:0;margin:0;padding:14px 6px;min-width:0}
@@ -151,7 +153,17 @@ footer a{color:var(--mut)}
   section.blk{padding:40px 0}
   .wrap{padding:0 16px}
   .card{padding:16px}
-  .nav .wrap{height:52px}
+  .nav .wrap{height:52px;gap:12px}
+  /* stop nav overlap: logo subtitle hidden, console button compact + no key-pill crowding */
+  .logo small{display:none}
+  .nav .btn{margin-left:auto}
+}
+
+/* header key-status pill — sits after the logo, before the CTA; flex order prevents overlap */
+#keypill{order:2;margin-left:4px}
+.nav .btn{order:3}
+@media(max-width:640px){
+  #keypill{display:none} /* avoid crowding on narrow screens */
 }
 
 /* a11y */
@@ -165,30 +177,46 @@ footer a{color:var(--mut)}
 @keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 /* header: entrance + scroll state */
-.nav{animation:navIn .5s ease both}
-.nav.scrolled{box-shadow:0 6px 24px rgba(16,20,30,.08)}
+.nav{animation:navIn .5s var(--ease) both}
+.nav.scrolled{box-shadow:0 6px 24px rgba(16,20,30,.08);border-color:var(--line2)}
 html[data-theme="dark"] .nav.scrolled{box-shadow:0 6px 24px rgba(0,0,0,.5)}
-.nav-links a::after{content:"";display:block;height:2px;width:100%;border-radius:2px;background:var(--acc);
-  transform:scaleX(0);transform-origin:left;transition:transform .25s ease;opacity:.9}
+.nav-links a{position:relative}
+.nav-links a::after{content:"";position:absolute;left:11px;right:11px;bottom:2px;height:2px;border-radius:2px;
+  background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease);opacity:.9}
 .nav-links a:hover::after{transform:scaleX(1)}
 .nav-links a.act{color:var(--ink);font-weight:600}
 .nav-links a.act::after{transform:scaleX(1)}
-.logo .mark{transition:transform .3s ease}
-a.logo:hover .mark{transform:rotate(-6deg) scale(1.06)}
+.logo .mark{transition:transform .35s var(--ease)}
+a.logo:hover .mark{transform:rotate(-8deg) scale(1.08)}
 
-/* hero: staggered entrance */
-.hero .badge,.hero h1,.hero p.lead,.hero .flex,.hero .kpis{animation:riseIn .6s ease both}
+/* hero: staggered entrance (always runs on load) */
+.hero .badge,.hero h1,.hero p.lead,.hero .flex,.hero .kpis{animation:riseIn .65s var(--ease) both}
 .hero h1{animation-delay:.06s}
-.hero p.lead{animation-delay:.12s}
-.hero .flex{animation-delay:.18s}
-.hero .kpis{animation-delay:.26s}
+.hero p.lead{animation-delay:.14s}
+.hero .flex{animation-delay:.22s}
+.hero .kpis{animation-delay:.3s}
+/* eyebrow accent line draws in */
+.js .eyebrow{position:relative;display:inline-block}
+.js .eyebrow::before{content:"";position:absolute;left:0;top:.65em;height:1px;width:100%;background:var(--acc);
+  transform:scaleX(0);transform-origin:left;animation:lineGrow .8s var(--ease) .2s both}
+@keyframes lineGrow{to{transform:scaleX(1)}}
 
-/* scroll reveal */
-[data-reveal]{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
-[data-reveal].in{opacity:1;transform:translateY(0)}
+/* scroll reveal — JS-gated so content is ALWAYS visible without JS.
+   The .js class is added by spring.js on <html>; without it, nothing is hidden. */
+.js [data-reveal]{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.js [data-reveal].in{opacity:1;transform:translateY(0)}
+/* stagger helpers */
+.js [data-reveal].d1{transition-delay:.08s}
+.js [data-reveal].d2{transition-delay:.16s}
+.js [data-reveal].d3{transition-delay:.24s}
+.js [data-reveal].d4{transition-delay:.32s}
 
 /* cards: hover lift */
-.card.lift:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);transition:transform .18s ease,box-shadow .18s ease,border-color .18s}
+.js .card[data-reveal]{transition:opacity .6s var(--ease),transform .6s var(--ease),border-color .18s,box-shadow .18s}
+.card.lift:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--line2)}
+
+/* KPI count-up target numbers pulse softly when revealed */
+.js .kpi b{transition:transform .5s var(--ease)}
 
 /* kpi / stat micro */
 .kpi,.stat{transition:border-color .2s}
@@ -259,5 +287,7 @@ a.logo:hover .mark{transform:rotate(-6deg) scale(1.06)}
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  [data-reveal]{opacity:1;transform:none}
+  [data-reveal]{opacity:1!important;transform:none!important}
 }
+/* JS-gated reveal safety net: if JS never runs, everything stays visible */
+html:not(.js) [data-reveal]{opacity:1;transform:none}

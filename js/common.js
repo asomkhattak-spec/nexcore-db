@@ -233,7 +233,11 @@ document.addEventListener("DOMContentLoaded",NC.tablist);
 /* header key-status pill (call from pages: NC.keyPill()) */
 NC.keyPill=()=>{
   let p=document.getElementById("keypill");
-  if(!p){p=document.createElement("span");p.id="keypill";p.className="pill";document.querySelector(".nav .wrap")?.appendChild(p);}
+  if(!p){
+    p=document.createElement("span");p.id="keypill";p.className="pill";
+    const nav=document.querySelector(".nav .wrap");
+    if(nav)nav.insertBefore(p, nav.querySelector(".btn")||null);
+  }
   const live=!!NC.key();
   p.textContent=live?"🔑 key active":"demo mode";
   p.className="pill "+(live?"ok":"warn");

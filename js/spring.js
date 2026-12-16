@@ -1,5 +1,6 @@
 /* NEXCORE motion — spring physics utilities (react-spring style: stiffness/damping/mass).
    Stiffness/damping come from the design tokens (--spring-*), so motion is tunable in one place. */
+document.documentElement.classList.add("js"); /* gates reveal animations so content shows without JS */
 const Spring = (()=>{
   function cfg(){
     const cs=getComputedStyle(document.documentElement);
