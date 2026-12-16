@@ -49,16 +49,16 @@
 </div>
 <div class="card">
   <div class="flex between"><h3 style="margin:0">🔑 API keys</h3><button class="btn pri sm" onclick="newKey()">+ New key</button></div>
-  <table id="keys"><thead><tr><th>Name</th><th>Prefix</th><th>Scope</th><th>Budget</th><th></th></tr></thead><tbody></tbody></table>
+  <div class="tscroll"><table id="keys"><thead><tr><th>Name</th><th>Prefix</th><th>Scope</th><th>Budget</th><th></th></tr></thead><tbody></tbody></table></div>
 </div>
 <div class="card">
   <h3 style="margin-top:0">Model health</h3>
-  <table><thead><tr><th>Model</th><th>Region</th><th>TTFT p50</th><th>Status</th></tr></thead><tbody>
+  <div class="tscroll"><table><thead><tr><th>Model</th><th>Region</th><th>TTFT p50</th><th>Status</th></tr></thead><tbody>
     <tr><td>nexus-9-flash</td><td>us-east</td><td>38 ms</td><td><span class="pill ok">● healthy</span></td></tr>
     <tr><td>nexus-9-ultra</td><td>us-east</td><td>412 ms</td><td><span class="pill ok">● healthy</span></td></tr>
     <tr><td>atlas-v2-flux</td><td>eu-west</td><td>3.1 s</td><td><span class="pill warn">▲ degraded</span></td></tr>
     <tr><td>nexus-embed-2</td><td>global</td><td>11 ms</td><td><span class="pill ok">● healthy</span></td></tr>
-  </tbody></table>
+  </tbody></table></div>
 </div>
 <div class="card">
   <h3 style="margin-top:0">🤖 Saved agents</h3>

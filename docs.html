@@ -79,13 +79,13 @@ event: done    data: {"usage":{"prompt_tokens":12,"completion_tokens":41}}</pre>
 GET  /v1/vectors/search {"q":"refund policy","store":"kb-main","k":8,"rerank":true}</pre>
 
   <h2 id="errors">⚠️ Errors &amp; limits</h2>
-  <table><thead><tr><th>Code</th><th>Meaning</th><th>Retry?</th></tr></thead><tbody>
+  <div class="tscroll"><table><thead><tr><th>Code</th><th>Meaning</th><th>Retry?</th></tr></thead><tbody>
     <tr><td class="mono">401</td><td>bad/missing key</td><td>no</td></tr>
     <tr><td class="mono">403</td><td>key lacks scope / budget cap hit</td><td>no</td></tr>
     <tr><td class="mono">408</td><td>request timeout</td><td>yes</td></tr>
     <tr><td class="mono">429</td><td>rate limited (see X-ncore-rl-* headers)</td><td>exponential backoff</td></tr>
     <tr><td class="mono">5xx</td><td>provider error, retried internally</td><td>yes</td></tr>
-  </tbody></table>
+  </tbody></table></div>
 
   <h2 id="webhooks">🪝 Webhooks</h2>
   <pre class="mono">events: key.created · budget.alert · run.finished · image.ready

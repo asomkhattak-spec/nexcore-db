@@ -162,6 +162,21 @@ footer{border-top:1px solid var(--line);padding:30px 0;margin-top:48px;color:var
 footer .wrap{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
 footer a{color:var(--mut)}
 
+/* ---------- mobile polish ---------- */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tscroll table{min-width:560px}
+@media(max-width:640px){
+  .hero{padding:56px 0 36px}
+  .hero .flex .btn{width:100%;justify-content:center}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:36px;border-top:1px solid var(--line)}
+  .kpi{border:0;margin:0;padding:14px 6px;min-width:0}
+  .kpi b{font-size:1.4rem}
+  section.blk{padding:40px 0}
+  .wrap{padding:0 16px}
+  .card{padding:16px}
+  .nav .wrap{height:52px}
+}
+
 /* a11y */
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
 
