@@ -37,8 +37,11 @@ curl:`curl https://api.ncore.ai/v1/chat/completions \\
   -H "Authorization: Bearer $NCCORE_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"model":"nexus-9-flash","messages":[{"role":"user","content":"Explain KV-cache in 2 lines"}]}'`};
-function snip(k){document.getElementById("snip").textContent=SNI[k];}
-snip("py");
+function fillSnips(){
+  const map={py:"snip-py",js:"snip-ts",curl:"snip-curl"};
+  for(const k in SNI){const el=document.getElementById(map[k]);if(el)el.textContent=SNI[k];}
+}
+fillSnips();
 const SPEC={chat:{verb:"POST",path:"/chat/completions",body:EPS[1].b},
             embed:{verb:"POST",path:"/embeddings",body:EPS[2].b},
             image:{verb:"POST",path:"/images/generations",body:EPS[3].b},

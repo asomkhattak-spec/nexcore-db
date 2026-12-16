@@ -112,6 +112,37 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
 });
 
+/* ---------- a11y tabs (base-ui patterns): roving tabindex, arrow keys ---------- */
+NC.tablist=()=>{
+  document.querySelectorAll(".tablist:not([data-inited])").forEach(list=>{
+    list.setAttribute("data-inited","1"); list.setAttribute("role","tablist");
+    const tabs=[...list.querySelectorAll("[data-tab]")];
+    const panels=[...list.parentElement.querySelectorAll(":scope > [data-panel]")];
+    const sel=i=>focus=>{
+      tabs.forEach((t,ti)=>{
+        const on=ti===i;
+        t.setAttribute("aria-selected",on?"true":"false");
+        t.tabIndex=on?0:-1;
+        t.setAttribute("role","tab");
+      });
+      panels.forEach((p,pi)=>{ if(pi===i)p.removeAttribute("hidden"); else p.setAttribute("hidden",""); });
+      if(focus)tabs[i].focus();
+    };
+    tabs.forEach((t,i)=>{
+      t.addEventListener("click",()=>sel(i,false)());
+      t.addEventListener("keydown",e=>{
+        let j=null;
+        if(e.key==="ArrowRight")j=(i+1)%tabs.length;
+        else if(e.key==="ArrowLeft")j=(i-1+tabs.length)%tabs.length;
+        else if(e.key==="Home")j=0;
+        else if(e.key==="End")j=tabs.length-1;
+        if(j!=null){e.preventDefault();sel(j,false)();tabs[j].focus();}
+      });
+    });
+    sel(0,false)();
+  });
+};
+
 /* ---------- motion: scroll reveal, KPI count-up, header shadow, shared footer ---------- */
 (function(){
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -136,17 +167,15 @@ document.addEventListener("DOMContentLoaded",()=>{
     });
   }
 
-  /* KPI count-up */
+  /* KPI count-up (spring physics when spring.js is present) */
   function countUp(){
     document.querySelectorAll(".kpi b, .stat b").forEach(el=>{
       const m=el.textContent.match(/^(<)?([\d.]+)([BKMk%]|ms)?$/);
-      if(!m||reduced)return;
-      const pre=m[1]||"",suf=m[3]||"",target=parseFloat(m[2]),t0=performance.now(),dur=1100;
-      (function tick(now){
-        const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);
-        el.textContent=pre+(target%1?(target*e).toFixed(1):Math.round(target*e))+suf;
-        if(p<1)requestAnimationFrame(tick);
-      })(t0);
+      if(!m)return;
+      const pre=m[1]||"",suf=m[3]||"",target=parseFloat(m[2]),dec=(target%1!==0)?1:0;
+      const fmt=x=>pre+(dec?x.toFixed(dec):Math.round(x))+suf;
+      if(reduced||!window.Spring){return;}
+      const anim=Spring.to(target,{from:0,onFrame:x=>{el.textContent=fmt(x);}});
     });
   }
 
@@ -199,6 +228,7 @@ NC.copyCode=()=>{
   });
 };
 document.addEventListener("DOMContentLoaded",NC.copyCode);
+document.addEventListener("DOMContentLoaded",NC.tablist);
 
 /* header key-status pill (call from pages: NC.keyPill()) */
 NC.keyPill=()=>{
