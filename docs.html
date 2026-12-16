@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="js/theme-init.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Docs — NEXCORE</title>
 <meta name="description" content="Quickstart, auth, streaming, embeddings+RAG, error codes and webhooks.">
@@ -104,9 +105,7 @@ delivery: 5 retries over 24h, idempotency-key on every event</pre>
 </div>
 
 <script src="js/common.js"></script>
-<script>
-document.getElementById("set_base").value=localStorage.getItem("nc_base")||"https://api.ncore.ai/v1";
-document.getElementById("set_key").value=NC.key();
-</script>
+
+<script src="js/page-docs.js"></script>
 </body>
 </html>

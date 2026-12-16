@@ -17,7 +17,7 @@ const NC = {
       if(remember) localStorage.setItem("nc_key",k); else localStorage.removeItem("nc_key");
       sessionStorage.setItem("nc_key_session",k);
     }else{ localStorage.removeItem("nc_key"); sessionStorage.removeItem("nc_key_session"); }
-    toast(k?"API key saved "+(remember?"(remembered across sessions)":"(this session only)"):"API key cleared");
+    NC.toast(k?"API key saved "+(remember?"(remembered across sessions)":"(this session only)"):"API key cleared");
   },
   toast(msg){
     let t=document.getElementById("toast");
@@ -63,7 +63,7 @@ NC.mdLite = function(src){
 NC.palette=()=>{
   if(document.getElementById("ncpalette"))return;
   const links=[...document.querySelectorAll(".nav-links a")].filter(a=>a.href).map(a=>({label:a.textContent.trim(),go:a.href}));
-  links.push({label:"⚙ Settings",go:"settings"},{label:"↺ Clear stored API keys",go:"clearkeys"});
+  links.push({label:"⚙ Settings",go:"settings"},{label:"🌗 Toggle theme",go:"theme"},{label:"↺ Clear stored API keys",go:"clearkeys"});
   const el=document.createElement("div");
   el.id="ncpalette";
   el.style.cssText="position:fixed;inset:0;z-index:200;background:#05070fd9;display:grid;place-items:start center;padding-top:14vh";
@@ -83,13 +83,33 @@ NC.palette=()=>{
   rs.onmousedown=e=>{const d=e.target.closest("[data-go]");if(!d)return;
     const v=d.dataset.go;el.remove();
     if(v==="settings")document.getElementById("settings").classList.remove("hidden");
-    else if(v==="clearkeys"){NC.saveKey("");toast("keys cleared");}
-    else if(v!=="settings"&&v!=="clearkeys")location.href=v;};
+    else if(v==="theme")NC.toggleTheme();
+    else if(v==="clearkeys"){NC.saveKey("");NC.toast("keys cleared");}
+    else location.href=v;};
   el.addEventListener("keydown",e=>{if(e.key==="Escape")el.remove();});
 };
 document.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();NC.palette();}
   if(e.key==="Escape"){document.getElementById("settings")?.classList.add("hidden");document.getElementById("ncpalette")?.remove();}
+});
+
+/* theme toggle (button + action) */
+NC.toggleTheme=()=>{
+  const h=document.documentElement;
+  h.dataset.theme=h.dataset.theme==="dark"?"light":"dark";
+  localStorage.setItem("nc_theme",h.dataset.theme);
+  document.querySelectorAll("#themebtn").forEach(b=>b.textContent=h.dataset.theme==="dark"?"☀":"🌙");
+};
+document.addEventListener("DOMContentLoaded",()=>{
+  if(!document.getElementById("themebtn")){
+    const b=document.createElement("button");
+    b.id="themebtn"; b.className="btn ghost sm";
+    b.style.cssText="position:fixed;bottom:16px;right:16px;z-index:60;box-shadow:var(--shadow-lg);opacity:.9";
+    b.textContent=document.documentElement.dataset.theme==="dark"?"☀":"🌙";
+    b.title="Toggle theme";
+    b.onclick=()=>NC.toggleTheme();
+    document.body.appendChild(b);
+  }
 });
 
 /* copy buttons on all code blocks */
